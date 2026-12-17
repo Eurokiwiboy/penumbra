@@ -1,0 +1,6 @@
+## Status item (System Events)
+status menu, -1005, -828, 34, 24
+## Menu items
+Quit Penumbra
+## pgrep after Quit
+no Penumbra process

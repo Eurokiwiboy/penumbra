@@ -1,0 +1,28 @@
+Building for production...
+[Pre-planning 1 / 38]
+[Planning deferred tasks]
+[16 / 21]
+[17 / 22] Penumbra-product
+[29 / 89]
+[35 / 89]
+[40 / 89]
+[42 / 89]
+[48 / 89]
+[50 / 89]
+[53 / 89]
+[59 / 89]
+[62 / 89]
+[64 / 89]
+[65 / 89]
+[77 / 89]
+[78 / 89]
+[82 / 89]
+[83 / 89]
+[85 / 89] Penumbra-product
+[87 / 89] Penumbra-product
+[88 / 89] Penumbra-product
+Build complete! (7.38 secs)
+build/Penumbra.app: replacing existing signature
+build/Penumbra.app: valid on disk
+build/Penumbra.app: satisfies its Designated Requirement
+Built build/Penumbra.app
