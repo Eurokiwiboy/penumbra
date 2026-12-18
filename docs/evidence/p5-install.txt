@@ -1,0 +1,10 @@
+Building for production...
+Build complete! (0.19 secs)
+build/Penumbra.app: replacing existing signature
+build/Penumbra.app: valid on disk
+build/Penumbra.app: satisfies its Designated Requirement
+Built build/Penumbra.app
+Moved the old copy to build/backup-20261218-020758/Penumbra.app
+/Applications/Penumbra.app: valid on disk
+/Applications/Penumbra.app: satisfies its Designated Requirement
+Installed /Applications/Penumbra.app. Open it with: open /Applications/Penumbra.app

@@ -1,0 +1,7 @@
+# AC10 network check Fri Dec 18 02:07:47 CET 2026
+## entitlements
+Executable=/Users/ej/Developer/penumbra/build/Penumbra.app/Contents/MacOS/Penumbra
+## source grep (URLSession, Network, NWConnection, socket, CFStream, http)
+none found
+## linked libraries
+no Network or CFNetwork link

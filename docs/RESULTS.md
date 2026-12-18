@@ -81,3 +81,34 @@ G2 (screenshots): Elliott confirmed on 18 Dec that a Cmd-Shift-3 screenshot is n
 ### Menu bar icon
 
 The macOS 27.3 Menu Bar settings pane (its English strings, read from the system on 18 Dec) has an "Allow in the Menu Bar" list with a switch per app, and per-item choices "Always Show in Menu Bar", "When Space Allows" and "Don't Show in Menu Bar". So an item can be hidden by that switch, or dropped when the bar is full. I could not find where the setting is stored, so I cannot read Penumbra's state. Elliott to check in System Settings, Menu Bar.
+
+## P4 (18 Dec 2026)
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `scripts/install.sh` builds and copies to /Applications/Penumbra.app, signature valid | PASS | `evidence/p4-install.txt`, `evidence/p5-install.txt` |
+| An existing copy is moved to `build/backup-<date>/`, not deleted | PASS (two backups made) | `build/` (not tracked) |
+| `scripts/uninstall.sh`: login item off, app to the Trash, settings deleted | PASS, then reinstalled and settings restored from an export | `evidence/p4-uninstall.txt` |
+| Launch at login from /Applications | FAIL on this Mac: "Operation not permitted (status 3)". The same toggle works from `build/`. A disabled login item record pinned to the `build/` path stays after unregistering, and macOS refuses a second copy with the same bundle id. Clearing it needs System Settings, General, Login Items (or `sfltool resetbtm`, which wipes every login item, so not run) | panel text read through System Events |
+
+## P5 verification (18 Dec 2026)
+
+Elliott was using the Mac during this run (a game was frontmost). I stopped the click tests once I saw some probe clicks had landed in his window, and the probe window now floats above other apps so that cannot recur.
+
+| AC | Criterion | Result | Numbers and evidence |
+| --- | --- | --- | --- |
+| AC1 | 0 to 90 % in 5 % steps, opacity within 1 % | PASS | Unit tests 5 of 5 (`evidence/p5-unit-tests.log`); live 90, 55, 5 % (`evidence/p3-live-tests.txt`) |
+| AC2 | Shortcuts react under 100 ms | PASS | 112 presses over 4 runs, 0 failures, slowest 80.4 ms (`evidence/p2-hotkeys-run*.txt`, `evidence/p3-hotkeys.txt`). Not re-run in P5 because it changes the shade while Elliott works; the code paths did not change |
+| AC3 | Covers full-screen Safari, full-screen video, every Space, each display, 10 of 10 | PARTLY. Automated: 10 of 10 full-screen trials with both overlays on screen. Elliott: Safari full screen across Spaces, once. Full-screen video and 10 manual trials: NEEDS ELLIOTT | `evidence/p5-ac3-ac4-probes.txt` |
+| AC4 | Clicks and scrolls reach apps underneath, 20 of 20 | PARTLY. Full screen 10 of 10 click and scroll. Windowed 15 of 20: all 5 misses were with another app's window above the probe, not the shade; control run without Penumbra passed. Negative control blocked 3 of 3 | same |
+| AC5 | Own level per display; plug and unplug handled within 2 s, 5 cycles | Per display PASS. Screen-change rebuild PASS in a unit test. Real plug cycles: NEEDS ELLIOTT | `evidence/p3-unit-tests.log`, `evidence/p3-live-tests.txt` |
+| AC6 | Settings survive relaunch and reboot; launch at login works | Relaunch PASS. Reboot: NEEDS ELLIOTT. Login item: works from `build/`, FAILS from /Applications on this Mac (see P4) | `evidence/p2-persist-login.txt` |
+| AC7 | Idle CPU under 1 % over 60 s; memory under 50 MB | Memory PASS, 18 MB footprint. CPU FAIL while the mouse moves: 1.3, 1.3 and 1.6 % over three minutes with 1,200 to 1,900 mouse-moved events a minute | `evidence/p3-memory-cpu.txt`, `evidence/p5-cpu-minutes.txt`, `evidence/p5-cpu-events.txt` |
+| AC8 | `kill -9` restores full brightness, 3 trials | PASS, 3 of 3 in every live run, overlays gone within 0.3 s | `evidence/p3-live-tests.txt` |
+| AC9 | Screenshots undimmed or accepted | PASS, Elliott confirmed Cmd-Shift-3 is not dimmed | G2 |
+| AC10 | No network connections | PASS. No entitlements, no networking calls in the source, no Network or CFNetwork link | `evidence/p5-ac10-network.txt` |
+| AC11 | Clean-room log kept, no other app's code, name or images | PASS. `docs/CLEANROOM.md`; no other dimmer is named in any tracked file | `evidence/p5-ac11-cleanroom.txt` |
+
+### Idle CPU cause
+
+With the overlays on screen, macOS sends Penumbra a mouse-moved event for every pointer movement, even though the windows ignore mouse events. Without the overlays the count is 0. Tried with no change: `acceptsMouseMovedEvents = false`, no content view, `disableCursorRects`, and a non-activating panel. The cost is about 1.5 % of one core while the mouse moves, and near 0 when it is still. Not fixed. Options for later: accept it, or test a CALayer-only overlay in a helper process.
