@@ -1,0 +1,44 @@
+Building for debugging...
+[Planning deferred tasks]
+[28 / 56] Penumbra
+[38 / 128]
+[41 / 128]
+[49 / 128]
+[51 / 128]
+[52 / 128]
+[58 / 128]
+[60 / 128]
+[63 / 128]
+[69 / 128]
+[72 / 128]
+[74 / 128]
+[75 / 128]
+[85 / 128]
+[87 / 128]
+[88 / 128]
+[91 / 128]
+[93 / 128]
+[100 / 128] Penumbra-product
+[109 / 128] Penumbra-product
+[113 / 128] Penumbra-product
+[118 / 129] PenumbraTests-product
+[122 / 137]
+[123 / 137]
+[131 / 137] PenumbraTests-product
+[133 / 137] PenumbraTests-product
+Build complete! (9.13 secs)
+Test Suite 'All tests' started at 2026-12-18 00:51:19.110.
+Test Suite 'PenumbraTests.xctest' started at 2026-12-18 00:51:19.112.
+Test Suite 'ClampTests' started at 2026-12-18 00:51:19.112.
+Test Case '-[PenumbraTests.ClampTests testClampSnapsToFivePercentWithinRange]' started.
+Test Case '-[PenumbraTests.ClampTests testClampSnapsToFivePercentWithinRange]' passed (0.001 seconds).
+Test Suite 'ClampTests' passed at 2026-12-18 00:51:19.113.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PenumbraTests.xctest' passed at 2026-12-18 00:51:19.113.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'All tests' passed at 2026-12-18 00:51:19.113.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.003) seconds
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

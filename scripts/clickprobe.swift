@@ -1,0 +1,59 @@
+// Click-through probe. Opens its own window, optionally goes full screen, posts a real
+// mouse click at the window centre and reports whether the window received it, plus
+// which Penumbra overlays are on screen at that moment.
+// Usage: swift scripts/clickprobe.swift [--fullscreen] [--blocker]
+//   --blocker puts a mouse-catching window above the probe: the click must NOT arrive.
+//   It proves the probe can fail.
+import AppKit
+
+let args = CommandLine.arguments
+let fullscreen = args.contains("--fullscreen"), blocker = args.contains("--blocker")
+
+final class ProbeView: NSView {
+    var hits = 0
+    override func mouseDown(with event: NSEvent) { hits += 1 }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
+func penumbraOverlays() -> [String] {
+    let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+    return list.filter { ($0[kCGWindowOwnerName as String] as? String) == "Penumbra" && ($0[kCGWindowLayer as String] as? Int) == 1000 }
+        .map { "alpha=\($0[kCGWindowAlpha as String] ?? "?")" }
+}
+
+let app = NSApplication.shared
+app.setActivationPolicy(.regular)
+let screen = NSScreen.main!
+let rect = NSRect(x: screen.frame.midX - 200, y: screen.frame.midY - 150, width: 400, height: 300)
+let win = NSWindow(contentRect: rect, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+win.collectionBehavior = [.fullScreenPrimary]
+let view = ProbeView(frame: NSRect(origin: .zero, size: rect.size))
+win.contentView = view
+win.makeKeyAndOrderFront(nil)
+app.activate(ignoringOtherApps: true)
+var block: NSWindow?
+if blocker {
+    block = NSWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
+    block!.level = .screenSaver; block!.alphaValue = 0.05; block!.backgroundColor = .red
+    block!.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+    block!.orderFrontRegardless()
+}
+if fullscreen { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { win.toggleFullScreen(nil) } }
+
+DispatchQueue.main.asyncAfter(deadline: .now() + (fullscreen ? 3 : 1)) {
+    let f = win.frame
+    let primaryH = NSScreen.screens[0].frame.height
+    let p = CGPoint(x: f.midX, y: primaryH - f.midY)   // Quartz coords, origin top-left
+    let saved = CGEvent(source: nil)?.location
+    for type in [CGEventType.leftMouseDown, .leftMouseUp] {
+        CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+        if let s = saved { CGWarpMouseCursorPosition(s) }
+        let overlays = penumbraOverlays()
+        print("fullscreen=\(fullscreen) blocker=\(blocker) probeFullScreen=\(win.styleMask.contains(.fullScreen)) clickReceived=\(view.hits > 0) penumbraOverlaysOnScreen=\(overlays.count) \(overlays)")
+        if fullscreen { win.toggleFullScreen(nil) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (fullscreen ? 1.5 : 0)) { exit(0) }
+    }
+}
+app.run()

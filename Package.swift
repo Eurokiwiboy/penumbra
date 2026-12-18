@@ -5,6 +5,7 @@ let package = Package(
     name: "Penumbra",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "Penumbra", path: "Sources/Penumbra")
+        .executableTarget(name: "Penumbra", path: "Sources/Penumbra"),
+        .testTarget(name: "PenumbraTests", dependencies: ["Penumbra"], path: "Tests/PenumbraTests")
     ]
 )
