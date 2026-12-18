@@ -3,13 +3,26 @@ import AppKit
 /// One borderless black click-through window per screen. Opacity = dim level.
 @MainActor
 final class Shade: ObservableObject {
-    @Published var level: Double = 0.3 { didSet { apply() } }   // 0...0.9
-    @Published var isOn = true { didSet { apply() } }
+    static let step = 0.05
+    private let defaults: UserDefaults
+
+    @Published var level: Double {
+        didSet {
+            // @Published re-runs didSet on assignment, so clamp once and stop when already clamped.
+            let c = Self.clamp(level)
+            if c != level { level = c; return }
+            defaults.set(level, forKey: "level"); apply()
+        }
+    }
+    @Published var isOn: Bool { didSet { defaults.set(isOn, forKey: "isOn"); apply() } }
 
     private var windows: [NSWindow] = []
     private var observers: [NSObjectProtocol] = []
 
-    init() {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        level = Self.clamp(defaults.object(forKey: "level") as? Double ?? 0.3)
+        isOn = defaults.object(forKey: "isOn") as? Bool ?? true
         rebuild()
         let rebuildOnMain: @Sendable (Notification) -> Void = { [weak self] _ in
             Task { @MainActor in self?.rebuild() }
@@ -19,6 +32,11 @@ final class Shade: ObservableObject {
         observers.append(NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main, using: rebuildOnMain))
     }
+
+    func dimmer() { level += Self.step; isOn = true }
+    func brighter() { level -= Self.step }
+    func toggle() { isOn.toggle() }
+    func panic() { level = 0 }
 
     func rebuild() {
         windows.forEach { $0.orderOut(nil) }
@@ -41,10 +59,11 @@ final class Shade: ObservableObject {
     }
 
     private func apply() {
-        let alpha = isOn ? Self.clamp(level) : 0
+        let alpha = isOn ? level : 0
+        // Windows stay ordered in at alpha 0 when off: re-ordering them in took up to 105 ms.
         for w in windows {
             w.alphaValue = alpha
-            if alpha > 0 { w.orderFrontRegardless() } else { w.orderOut(nil) }
+            if !w.isVisible { w.orderFrontRegardless() }
         }
     }
 
@@ -52,7 +71,4 @@ final class Shade: ObservableObject {
     nonisolated static func clamp(_ v: Double) -> Double {
         (min(max(v, 0), 0.9) * 20).rounded() / 20
     }
-
-    /// Read-only state for tests and the debug readout.
-    var windowAlphas: [CGFloat] { windows.map { $0.isVisible ? $0.alphaValue : 0 } }
 }

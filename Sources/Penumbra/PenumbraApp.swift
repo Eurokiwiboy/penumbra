@@ -1,19 +1,85 @@
 import SwiftUI
 
+/// The controls, shown in the menu bar popover and in the fallback panel.
+struct Controls: View {
+    @ObservedObject var shade: Shade
+    @ObservedObject var login: LoginItem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("Shade on", isOn: $shade.isOn)
+            Text("Dim \(Int((shade.level * 100).rounded())) %")
+            Slider(value: $shade.level, in: 0...0.9, step: Shade.step).frame(width: 200)
+            Toggle("Launch at login", isOn: Binding(get: { login.enabled }, set: { login.set($0) }))
+            if let e = login.lastError { Text(e).font(.caption).foregroundStyle(.red) }
+            Text("⌃⌥⌘ ↓ dim · ↑ brighten · S on/off · 0 off · P this panel").font(.caption).foregroundStyle(.secondary)
+            Divider()
+            Button("Quit Penumbra") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
+        }
+        .padding(12)
+    }
+}
+
+@MainActor
+final class AppModel: ObservableObject {
+    let shade = Shade()
+    let login = LoginItem()
+    private var hotkeys: Hotkeys?
+    private var panel: NSPanel?
+
+    init() {
+        hotkeys = Hotkeys([
+            .init(keyCode: kVK_ANSI_0Code, action: { [weak self] in self?.shade.panic() }),
+            .init(keyCode: 0x7D, action: { [weak self] in self?.shade.dimmer() }),    // down arrow
+            .init(keyCode: 0x7E, action: { [weak self] in self?.shade.brighter() }),  // up arrow
+            .init(keyCode: 0x01, action: { [weak self] in self?.shade.toggle() }),    // S
+            .init(keyCode: 0x23, action: { [weak self] in self?.showPanel() }),       // P
+        ])
+    }
+
+    /// Fallback when the menu bar icon is hidden (a full menu bar drops items).
+    func showPanel() {
+        if panel == nil {
+            let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 260, height: 220),
+                            styleMask: [.titled, .closable, .utilityWindow], backing: .buffered, defer: false)
+            p.title = "Penumbra"
+            p.isReleasedWhenClosed = false
+            p.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1) // above the shade
+            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+            p.contentView = NSHostingView(rootView: Controls(shade: shade, login: login))
+            p.setContentSize(p.contentView!.fittingSize)
+            p.center()
+            panel = p
+        }
+        panel?.orderFrontRegardless()
+        NSApp.activate(ignoringOtherApps: true)
+    }
+}
+private let kVK_ANSI_0Code = 0x1D
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    @MainActor static var model: AppModel?
+    /// Opening the app again (Finder, Spotlight, `open`) shows the panel.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        MainActor.assumeIsolated { AppDelegate.model?.showPanel() }
+        return false
+    }
+}
+
 @main
 struct PenumbraApp: App {
-    @StateObject private var shade = Shade()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @StateObject private var model: AppModel
+
+    init() {
+        let m = AppModel()
+        _model = StateObject(wrappedValue: m)
+        AppDelegate.model = m
+    }
 
     var body: some Scene {
         MenuBarExtra("Penumbra", systemImage: "circle.lefthalf.filled") {
-            Toggle("Shade on", isOn: $shade.isOn)
-            Text("Dim \(Int((shade.level * 100).rounded())) %")
-            Slider(value: $shade.level, in: 0...0.9, step: 0.05)
-                .frame(width: 180)
-                .padding(.horizontal)
-            Divider()
-            Button("Quit Penumbra") { NSApplication.shared.terminate(nil) }
-                .keyboardShortcut("q")
+            Controls(shade: model.shade, login: model.login)
         }
         .menuBarExtraStyle(.window)
     }
