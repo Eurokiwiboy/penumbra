@@ -1,4 +1,5 @@
 import SwiftUI
+import ServiceManagement
 
 /// The controls, shown in the menu bar popover and in the fallback panel.
 struct Controls: View {
@@ -75,6 +76,11 @@ struct PenumbraApp: App {
     @StateObject private var model: AppModel
 
     init() {
+        // Used by scripts/uninstall.sh: switch launch at login off, then exit without showing anything.
+        if CommandLine.arguments.contains("--unregister-login-item") {
+            try? SMAppService.mainApp.unregister()
+            exit(0)
+        }
         let m = AppModel()
         _model = StateObject(wrappedValue: m)
         AppDelegate.model = m

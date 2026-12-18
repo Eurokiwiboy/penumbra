@@ -11,7 +11,12 @@ final class LoginItem: ObservableObject {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             lastError = nil
         } catch {
-            lastError = error.localizedDescription
+            // requiresApproval means macOS wants the user to switch it on in System Settings, Login Items.
+            let st = SMAppService.mainApp.status
+            lastError = st == .requiresApproval
+                ? "Allow Penumbra in System Settings, General, Login Items."
+                : "\(error.localizedDescription) (status \(st.rawValue))"
+            if st == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
         }
         enabled = SMAppService.mainApp.status == .enabled
     }
