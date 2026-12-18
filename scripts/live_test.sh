@@ -6,25 +6,15 @@ fail=0
 check() { if [ "$2" = "$3" ]; then echo "PASS $1 (got $2)"; else echo "FAIL $1 (want $3, got $2)"; fail=1; fi; }
 alphas() { swift scripts/windows.swift | grep 'layer=1000' | sed 's/.*alpha=\([0-9.]*\).*/\1/' | awk '{printf "%.2f ", $1}'; }
 ax() { for _ in 1 2 3; do out=$(ax1 "$@" 2>/dev/null) && { echo "$out"; return 0; }; sleep 1; done; echo "ax failed: $*"; return 1; }
-ax1() { osascript - "$@" <<'OSA'
+ax1() { open build/Penumbra.app; sleep 0.5   # opening the running app shows its control panel
+osascript - "$@" <<'OSA'
 on run argv
 tell application "System Events" to tell process "Penumbra"
-	set ws to missing value
-	repeat 6 times
-		try
-			repeat with i from 1 to count of windows
-				if (item 1 of (get size of window i)) < 1000 then set ws to window i
-			end repeat
-		end try
-		if ws is not missing value then exit repeat
-		click menu bar item 1 of menu bar 2
-		delay 0.8
-	end repeat
-	set g to UI element 1 of ws
+	set g to UI element 1 of (first window whose title is "Penumbra")
 	set cmd to item 1 of argv
 	if cmd is "slider" then
 		set sl to (first UI element of g whose role is "AXSlider")
-		-- step from the current value so the level never passes through 0 (which reorders windows)
+		-- SwiftUI sliders ignore "set value"; step from the current value instead
 		set cur to (round (((value of sl) as real) * 20)) as integer
 		set target to (item 2 of argv) as integer
 		repeat (target - cur) times
@@ -34,7 +24,7 @@ tell application "System Events" to tell process "Penumbra"
 			perform action "AXDecrement" of sl
 		end repeat
 	end if
-	if cmd is "toggle" then click (first UI element of g whose role is "AXCheckBox")
+	if cmd is "toggle" then click (first UI element of g whose role is "AXCheckBox") -- the first checkbox is "Shade on"
 	delay 0.5
 	return value of (first UI element of g whose role is "AXStaticText")
 end tell
@@ -43,6 +33,7 @@ OSA
 }
 menubars() { osascript -e 'tell application "System Events" to tell process "Penumbra" to return count of menu bars' 2>/dev/null; }
 pkill -x Penumbra; sleep 1
+defaults write com.ekblabs.penumbra level -float 0.3; defaults write com.ekblabs.penumbra isOn -bool true  # known start state
 open build/Penumbra.app; sleep 2
 check "status item present after launch" "$(menubars)" "2"
 n=$(swift scripts/windows.swift | grep -c 'layer=1000'); screens=$(swift -e 'import AppKit; print(NSScreen.screens.count)' 2>/dev/null || echo "?")
@@ -52,7 +43,7 @@ for lv in 0.9 0.55 0.05; do
   label=$(ax slider "$(awk -v l=$lv 'BEGIN{printf "%d", l*20+0.5}')"); want=$(printf '%.2f ' $(for _ in $(seq "$screens"); do echo $lv; done))
   check "slider $lv label=[$label]" "$(alphas)" "$want"
 done
-ax toggle >/dev/null; check "toggle off hides overlays" "$(swift scripts/windows.swift | grep -c 'layer=1000')" "0"
+ax toggle >/dev/null; check "toggle off sets overlays to alpha 0" "$(alphas)" "$(printf '0.00 %.0s' $(seq "$screens"))"
 t=$(ax toggle); check "toggle on restores [ax: $t]" "$(alphas)" "$(printf '0.05 %.0s' $(seq "$screens"))"
 for t in 1 2 3; do
   open build/Penumbra.app; sleep 2

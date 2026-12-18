@@ -1,0 +1,31 @@
+Building for debugging...
+[3 / 12] Penumbra
+[9 / 18] Penumbra-product
+[16 / 26] Penumbra-product
+[20 / 28] Penumbra-product
+[23 / 28] PenumbraTests-product
+[28 / 31] PenumbraTests-product
+[30 / 34] PenumbraTests-product
+Build complete! (2.03 secs)
+Test Suite 'All tests' started at 2026-12-18 01:35:23.759.
+Test Suite 'PenumbraTests.xctest' started at 2026-12-18 01:35:23.760.
+Test Suite 'ClampTests' started at 2026-12-18 01:35:23.760.
+Test Case '-[PenumbraTests.ClampTests testClampSnapsToFivePercentWithinRange]' started.
+Test Case '-[PenumbraTests.ClampTests testClampSnapsToFivePercentWithinRange]' passed (0.001 seconds).
+Test Suite 'ClampTests' passed at 2026-12-18 01:35:23.761.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ShadeTests' started at 2026-12-18 01:35:23.761.
+Test Case '-[PenumbraTests.ShadeTests testLevelAndOnStateSurviveARelaunch]' started.
+Test Case '-[PenumbraTests.ShadeTests testLevelAndOnStateSurviveARelaunch]' passed (0.133 seconds).
+Test Case '-[PenumbraTests.ShadeTests testShortcutActionsStepAndClamp]' started.
+Test Case '-[PenumbraTests.ShadeTests testShortcutActionsStepAndClamp]' passed (0.003 seconds).
+Test Suite 'ShadeTests' passed at 2026-12-18 01:35:23.897.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.136 (0.136) seconds
+Test Suite 'PenumbraTests.xctest' passed at 2026-12-18 01:35:23.897.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.137 (0.137) seconds
+Test Suite 'All tests' passed at 2026-12-18 01:35:23.897.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.137 (0.138) seconds
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

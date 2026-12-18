@@ -34,3 +34,32 @@ Window level used: `.screenSaver` (CGWindow layer 1000). `sharingType = .none` i
 ## Open issue found in P1
 
 The menu bar item sometimes does not appear after launch: 3 of about 15 launches, in a run of tests that relaunch the app repeatedly. The overlay still dims, so the only way to turn it off is `killall Penumbra`. Cause not confirmed. One guess is a crowded menu bar on a notched display, where macOS drops items that do not fit. P2 should add a global shortcut that sets the level to 0 so a missing icon never traps the user.
+
+## P2 (18 Dec 2026)
+
+G1, checked by Elliott on 18 Dec: menu icon present and both screens dimmed; the shade stays over full-screen Safari across Spaces; a Cmd-Shift-3 screenshot is not dimmed.
+
+Shortcuts are Control-Option-Command plus a key, registered with Carbon `RegisterEventHotKey` (no Accessibility permission): Down dims 5 %, Up brightens 5 %, S turns the shade on or off, 0 sets the level to 0 (panic), P opens the control panel.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Unit tests: 5 % steps, settings survive a relaunch, shortcut actions step and clamp | PASS, 3 tests. The persistence test fails when the save line is removed | `evidence/p2-unit-tests.log` |
+| Every shortcut changes the overlay, timed from key event to the overlay reading the new value | PASS, 84 presses over 3 runs, 0 failures, slowest 68.3 ms (under 100 ms). Timing includes about 4 ms of polling | `evidence/p2-hotkeys-run1..3.txt`, `scripts/hotkey_test.swift` |
+| Panic shortcut | PASS, overlays at alpha 0 within 23 ms | same |
+| Level and on/off survive quit and relaunch | PASS (65 % before and after) | `evidence/p2-persist-login.txt` |
+| Launch at login toggle in the panel | PASS. On added a Penumbra login item; off left it disabled. Left off | same |
+| Control panel opens when the app is opened again (Finder, Spotlight, `open`) | PASS. The live tests now drive the panel | `evidence/p2-live-tests-run*.txt` |
+| Slider, toggle and `kill -9` through the panel | PASS in 3 of 3 runs (10 checks each) | same |
+| Click-through, full-screen and negative control | PASS, unchanged from P1 | `evidence/p2-clickprobe.txt` |
+| Menu bar icon present after launch | FAIL as read by System Events: 15 of 15 launches show no status item | `evidence/p2-launch-before.txt`, `evidence/p2-launch-after.txt` |
+| Idle memory under 50 MB (AC7, P3 target) | Not met yet: 80 MB resident, 0.0 % CPU | read with `ps` |
+
+### The missing menu icon
+
+On macOS 27.3 status items are hosted by MenuBarAgent, not drawn by the app. Its log shows Penumbra's status-item scene being created while the menu bar reported 22 trailing items. My working theory is that a full menu bar, next to the notch, leaves no room, so macOS hides the item. I have not confirmed this, because I cannot see the screen, and System Events may simply not expose items hosted this way. P1 saw the icon in most launches; today none.
+
+What changed so it never traps you: every action has a shortcut, Control-Option-Command-0 always undims, and opening Penumbra again (or Control-Option-Command-P) shows a control panel above the shade.
+
+### Bug caught by the new tests
+
+`level` clamped itself inside `didSet`. With `@Published` that re-entered `didSet` forever and crashed. It now clamps once and stops.

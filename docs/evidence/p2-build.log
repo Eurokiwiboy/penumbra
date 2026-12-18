@@ -1,0 +1,11 @@
+Building for production...
+[1 / 1]
+[2 / 4] Penumbra-product
+[3 / 5] Penumbra-product
+[5 / 5] Penumbra-product
+[7 / 8] Penumbra-product
+Build complete! (2.57 secs)
+build/Penumbra.app: replacing existing signature
+build/Penumbra.app: valid on disk
+build/Penumbra.app: satisfies its Designated Requirement
+Built build/Penumbra.app

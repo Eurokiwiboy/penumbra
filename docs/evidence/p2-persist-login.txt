@@ -1,0 +1,10 @@
+# Persistence across relaunch Fri Dec 18 01:33:00 CET 2026
+after two dim presses from 55 %: layer=1000 alpha=0.6499999761581421 layer=1000 alpha=0.6499999761581421 
+saved: level=0.65 isOn=1
+after quit and relaunch: layer=1000 alpha=0.6499999761581421 layer=1000 alpha=0.6499999761581421 
+# Launch at login toggle
+before: 0 BTM entries mention Penumbra
+click on -> checkbox|error: 1
+BTM entries mentioning Penumbra: 4
+click off -> checkbox|error: 0
+BTM entries after off: 4
