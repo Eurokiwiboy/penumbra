@@ -112,3 +112,43 @@ Elliott was using the Mac during this run (a game was frontmost). I stopped the 
 ### Idle CPU cause
 
 With the overlays on screen, macOS sends Penumbra a mouse-moved event for every pointer movement, even though the windows ignore mouse events. Without the overlays the count is 0. Tried with no change: `acceptsMouseMovedEvents = false`, no content view, `disableCursorRects`, and a non-activating panel. The cost is about 1.5 % of one core while the mouse moves, and near 0 when it is still. Not fixed. Options for later: accept it, or test a CALayer-only overlay in a helper process.
+
+## P6 (18 Dec 2026): the two open faults
+
+### Fault A, launch at login from /Applications: PASS
+
+| Step | Result | Evidence |
+| --- | --- | --- |
+| `sfltool dumpbtm` (read only) before the run | No record mentioning Penumbra. The stale `build/` record blamed in P4 is gone; I do not know what cleared it | `evidence/p6-login-item.txt` |
+| Switch on from /Applications, `--login-item on` (new test hook) | `enabled` (1); BTM record `2.com.ekblabs.penumbra`, URL /Applications/Penumbra.app | same |
+| Real path: `open /Applications/Penumbra.app`, panel toggle through System Events | On gave `enabled` (1), off gave `notRegistered` (0). Left off | same |
+
+`build/Penumbra.app` was still present, so moving it (step 2 of the plan) and the unregister retry were not needed. The P4 failure could not be reproduced, so its cause stays unconfirmed. `sfltool resetbtm` was not run and System Settings was not opened.
+
+### Fault B, idle CPU while the mouse moves: NOT FIXED, recommend accepting the cost
+
+`scripts/overlayprobe.swift` builds the overlays exactly as `Shade.makeWindow` does, with one change per variant, and counts the events it receives for 60 s. `scripts/cursorticks.swift` samples the pointer every 50 ms alongside, so runs with different amounts of movement can be compared. The Mac was in use, so the movement is Elliott's own, not a script: I did not post synthetic moves, to keep out of his windows. Alpha 0.05.
+
+| Exp | Variant | Pointer moving (% of samples) | mouseMoved events | Events per moving sample | CPU % | CPU ms per 1,000 events |
+| --- | --- | --- | --- | --- | --- | --- |
+| E1 | Baseline (copy of Shade) | 10 | 714 | 6.6 | 0.33 | 275 |
+| E2 | Overlays ordered out | 38 | 0 | 0 | 0.00 | n/a |
+| E3 | NSPanel, `.nonactivatingPanel`, `acceptsMouseMovedEvents = false` | 44 | 2,810 | 5.7 | 1.30 | 278 |
+| E4a | Level `.statusBar` | 56 | 3,382 | 5.4 | 1.52 | 269 |
+| E4b | Level `.popUpMenu` | 56 | 3,251 | 5.2 | 1.47 | 272 |
+| E5a | Plain layer-backed NSView, clear window background | 30 | 1,943 | 5.7 | 0.87 | 268 |
+| E5b | `contentView = nil` | 62 | 2,919 | 4.2 | 1.28 | 263 |
+
+Raw lines: `evidence/p6-cpu-experiments.txt`; per-event figures: `evidence/p6-cpu-normalised.txt`.
+
+What this shows: E2 proves the ordered-in overlay is the cause (0 events, 0.00 % CPU). No variant changed the cost. Every ordered-in variant got about 4 to 7 events per moving sample, at 263 to 278 ms of CPU per 1,000 events, so the CPU % follows how much the pointer moved, not the window setup. E5a's 0.87 % is under 1 % only because the pointer moved less in that minute. At the P5 rate of about 2,500 events a minute, every variant costs about 1.1 to 1.2 % even in this bare AppKit probe, so trimming Penumbra's own code cannot reach 1 % either. E4 was not adopted, so I did not run its full-screen check.
+
+Recommendation: accept about 1 to 1.5 % of one core while the pointer moves, and near 0 when it is still. The only window-free route is dimming through the display gamma (`CGSetDisplayTransferByTable`). That is a different design: it also dims the cursor, may clash with Night Shift and HDR, and needs its own checks. So it is not done here.
+
+### Checks after P6
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Unit tests | PASS, 5 of 5 | `evidence/p6-unit-tests.log` |
+| Live checks (`scripts/live_test.sh`) | NOT RE-RUN. The only app change is a command-line path that exits before any window exists. The live script sets the shade to 90 % and steals focus, and the Mac was in use | |
+| Elliott's settings | Exported before, re-imported after, matched the backup byte for byte (as XML). Penumbra left not running, as found | `build/settings-backup-p6.plist` |

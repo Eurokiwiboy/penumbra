@@ -1,0 +1,8 @@
+# P6 fault B experiments, Fri Dec 18 20:34:15 CET 2026. 60 s each, alpha 0.05, natural pointer movement (Mac in use; no synthetic moves).
+cursor samples=1127 moved=108 (10 % of 50 ms samples) variant=base seconds=60 cpu_s=0.196 cpu_pct=0.33 mouseMoved=714 other=[8: 2, 14: 1, 13: 1, 9: 2] onscreen_layers=["1000", "1000"] 
+cursor samples=1123 moved=425 (38 % of 50 ms samples) variant=out seconds=60 cpu_s=0.002 cpu_pct=0.00 mouseMoved=0 other=[:] onscreen_layers=[] 
+cursor samples=1120 moved=494 (44 % of 50 ms samples) variant=panel seconds=60 cpu_s=0.780 cpu_pct=1.30 mouseMoved=2810 other=[13: 1, 9: 3, 14: 1, 8: 3] onscreen_layers=["1000", "1000"] 
+cursor samples=1125 moved=626 (56 % of 50 ms samples) variant=statusbar seconds=60 cpu_s=0.909 cpu_pct=1.52 mouseMoved=3382 other=[:] onscreen_layers=["25", "25"] 
+cursor samples=1122 moved=628 (56 % of 50 ms samples) variant=popup seconds=60 cpu_s=0.883 cpu_pct=1.47 mouseMoved=3251 other=[:] onscreen_layers=["101", "101"] 
+cursor samples=1122 moved=340 (30 % of 50 ms samples) variant=layer seconds=60 cpu_s=0.520 cpu_pct=0.87 mouseMoved=1943 other=[:] onscreen_layers=["1000", "1000"] 
+cursor samples=1121 moved=696 (62 % of 50 ms samples) variant=nocontent seconds=60 cpu_s=0.767 cpu_pct=1.28 mouseMoved=2919 other=[:] onscreen_layers=["1000", "1000"] 
