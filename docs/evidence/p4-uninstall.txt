@@ -1,0 +1,12 @@
+# Uninstall round trip Fri Dec 18 01:49:01 CET 2026
+login checkbox now 0
+login item:  Disposition: [disabled, allowed, notified] (0xa)
+Launch at login switched off
+Moved /Applications/Penumbra.app to the Trash
+Settings deleted
+after: app present=no, in Trash=/Users/ej/.Trash/Penumbra.app
+after: settings={
+after: login item:  Disposition: [disabled, allowed, notified] (0xa)
+## reinstall and restore settings
+reinstalled: /Applications/Penumbra.app
+settings restored: 0 {"37D8832A-2D66-02CA-B9F7-8F30A301B230"=0;"CBCE99A5-AD90-4754-A152-B16E9447E8BE"="0.5";}

@@ -2,14 +2,26 @@
 
 A small macOS menu bar app that dims each display with a black, click-through overlay window. Personal use. No network code, no gamma tables, no system settings changed.
 
-## Build and run
+## Install
 
 Needs Xcode (tested with Xcode 27.3, Swift 6.4, macOS 27.3 on a MacBook Pro M3 Max).
 
 ```bash
-./scripts/build.sh
-open build/Penumbra.app
+./scripts/install.sh
+open /Applications/Penumbra.app
 ```
+
+`install.sh` builds the app and copies it to /Applications/Penumbra.app. An older copy there is moved to `build/backup-<date>/`, never deleted. Launch at login stays off until you switch it on in the panel.
+
+For a development run without installing: `./scripts/build.sh && open build/Penumbra.app`.
+
+## Uninstall
+
+```bash
+./scripts/uninstall.sh
+```
+
+It switches launch at login off, moves /Applications/Penumbra.app to the Trash and deletes the settings (`defaults delete com.ekblabs.penumbra`). Add `--keep-settings` to keep them.
 
 The build is ad-hoc signed ("Sign to Run Locally"), bundle id `com.ekblabs.penumbra`, minimum macOS 14, no Dock icon (`LSUIElement`).
 
@@ -32,6 +44,8 @@ Opening Penumbra again while it runs also shows the control panel. Level and on/
 Press Control-Option-Command-0. The overlay only exists while the process runs, so Quit, or `killall Penumbra`, also restores the screen.
 
 ## Known limits
+
+- Launch at login is tied to the first copy that switched it on. If the panel says "Operation not permitted (status 3)", remove the old Penumbra entry in System Settings, General, Login Items, then switch it on again from the copy you use.
 
 - The cursor is not dimmed (an overlay window cannot cover it).
 - The menu bar icon may be hidden. On macOS 27 check System Settings, Menu Bar: the "Allow in the Menu Bar" list must have Penumbra switched on, and items set to "When Space Allows" drop out when the bar is full, which happens sooner next to the notch. Fewer menu bar items, or Command-dragging Penumbra's icon to the right, gives it room. Otherwise use the shortcuts, or open the app again for the panel.
