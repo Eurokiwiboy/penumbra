@@ -10,8 +10,9 @@ let args = CommandLine.arguments
 let fullscreen = args.contains("--fullscreen"), blocker = args.contains("--blocker")
 
 final class ProbeView: NSView {
-    var hits = 0
+    var hits = 0, scrolls = 0
     override func mouseDown(with event: NSEvent) { hits += 1 }
+    override func scrollWheel(with event: NSEvent) { scrolls += 1 }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
@@ -27,6 +28,7 @@ let screen = NSScreen.main!
 let rect = NSRect(x: screen.frame.midX - 200, y: screen.frame.midY - 150, width: 400, height: 300)
 let win = NSWindow(contentRect: rect, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
 win.collectionBehavior = [.fullScreenPrimary]
+win.level = .floating   // above other apps' windows, still below the shade (screenSaver), so a stray click never lands in another app
 let view = ProbeView(frame: NSRect(origin: .zero, size: rect.size))
 win.contentView = view
 win.makeKeyAndOrderFront(nil)
@@ -48,10 +50,14 @@ DispatchQueue.main.asyncAfter(deadline: .now() + (fullscreen ? 3 : 1)) {
     for type in [CGEventType.leftMouseDown, .leftMouseUp] {
         CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
     }
+    if let sc = CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: -3, wheel2: 0, wheel3: 0) {
+        sc.location = p   // aim the scroll at the probe window, not wherever the pointer drifted
+        sc.post(tap: .cghidEventTap)
+    }
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
         if let s = saved { CGWarpMouseCursorPosition(s) }
         let overlays = penumbraOverlays()
-        print("fullscreen=\(fullscreen) blocker=\(blocker) probeFullScreen=\(win.styleMask.contains(.fullScreen)) clickReceived=\(view.hits > 0) penumbraOverlaysOnScreen=\(overlays.count) \(overlays)")
+        print("fullscreen=\(fullscreen) blocker=\(blocker) probeFullScreen=\(win.styleMask.contains(.fullScreen)) clickReceived=\(view.hits > 0) scrollReceived=\(view.scrolls > 0) penumbraOverlaysOnScreen=\(overlays.count) \(overlays)")
         if fullscreen { win.toggleFullScreen(nil) }
         DispatchQueue.main.asyncAfter(deadline: .now() + (fullscreen ? 1.5 : 0)) { exit(0) }
     }

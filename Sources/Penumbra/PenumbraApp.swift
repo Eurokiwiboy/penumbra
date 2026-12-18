@@ -31,7 +31,22 @@ final class AppModel: ObservableObject {
     private var hotkeys: Hotkeys?
     private var panel: NSPanel?
 
+    private var traceCounts: [UInt: Int] = [:]
+    private var traceMonitor: Any?
+    private var traceWindows: [String: Int] = [:]
+
     init() {
+        if ProcessInfo.processInfo.environment["PENUMBRA_TRACE"] != nil {
+            // Counts the events the app receives, by type, to find what wakes it while idle.
+            traceMonitor = NSEvent.addLocalMonitorForEvents(matching: .any) { [weak self] e in
+                self?.traceCounts[e.type.rawValue, default: 0] += 1
+                if e.type == .mouseMoved, let w = e.window { self?.traceWindows["\(type(of: w)) \(Int(w.frame.width))x\(Int(w.frame.height)) lvl \(w.level.rawValue)", default: 0] += 1 }
+                return e
+            }
+            Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { NSLog("Penumbra events %@ windows %@", "\(self?.traceCounts ?? [:])", "\(self?.traceWindows ?? [:])"); self?.traceCounts = [:]; self?.traceWindows = [:] }
+            }
+        }
         hotkeys = Hotkeys([
             .init(keyCode: kVK_ANSI_0Code, action: { [weak self] in self?.shade.panic() }),
             .init(keyCode: 0x7D, action: { [weak self] in self?.shade.dimmer() }),    // down arrow
