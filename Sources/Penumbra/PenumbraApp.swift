@@ -96,6 +96,15 @@ struct PenumbraApp: App {
             try? SMAppService.mainApp.unregister()
             exit(0)
         }
+        // Test hook: `--login-item on|off|status` changes or reads launch at login, prints the status, exits.
+        if let i = CommandLine.arguments.firstIndex(of: "--login-item"), i + 1 < CommandLine.arguments.count {
+            let s = SMAppService.mainApp, arg = CommandLine.arguments[i + 1]
+            var err = ""
+            do { if arg == "on" { try s.register() } else if arg == "off" { try s.unregister() } } catch { err = " error=\(error.localizedDescription)" }
+            let names = [0: "notRegistered", 1: "enabled", 2: "requiresApproval", 3: "notFound"]
+            print("login-item \(arg): status=\(s.status.rawValue) \(names[s.status.rawValue] ?? "?")\(err) bundle=\(Bundle.main.bundlePath)")
+            exit(err.isEmpty ? 0 : 1)
+        }
         let m = AppModel()
         _model = StateObject(wrappedValue: m)
         AppDelegate.model = m

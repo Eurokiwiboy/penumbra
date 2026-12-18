@@ -1,0 +1,41 @@
+# P6 fault A, Fri Dec 18 20:32:21 CET 2026
+## sfltool dumpbtm, lines mentioning penumbra (case-insensitive):
+0
+## baseline, build/Penumbra.app still present
+login-item status: status=3 notFound bundle=/Applications/Penumbra.app
+login-item on: status=1 enabled bundle=/Applications/Penumbra.app
+login-item status: status=1 enabled bundle=/Applications/Penumbra.app
+    Parent Identifier: 2.notion.id
+
+ #47:
+                 UUID: 177D1020-BFE2-4A6A-912D-50F885EC33DD
+                 Name: Penumbra
+       Developer Name: (null)
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2.com.ekblabs.penumbra
+                  URL: /Applications/Penumbra.app
+           Generation: 1
+    Bundle Identifier: com.ekblabs.penumbra
+
+ #48:
+                 UUID: 108C6CDF-0EB7-46F8-A331-D2056D0B7789
+                 Name: QuickShade
+       Developer Name: (null)
+      Team Identifier: 727C3SULLK
+                 Type: app (0x2)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.jp.questbeat.Shade
+                  URL: /Applications/QuickShade.app
+           Generation: 65
+## off via CLI
+login-item off: status=0 notRegistered bundle=/Applications/Penumbra.app
+## real path: open /Applications/Penumbra.app, panel toggle through System Events (isOn false so nothing dims)
+before: checkbox=0 | Built-in Retina Display: 25 % | SAMSUNG: 70 % | ⌃⌥⌘ ↓ dim · ↑ brighten · S on/off · 0 off · P this panel
+click on: checkbox=1 | Built-in Retina Display: 25 % | SAMSUNG: 70 % | ⌃⌥⌘ ↓ dim · ↑ brighten · S on/off · 0 off · P this panel
+status read by CLI: login-item status: status=1 enabled bundle=/Applications/Penumbra.app
+click off: checkbox=0 | Built-in Retina Display: 25 % | SAMSUNG: 70 % | ⌃⌥⌘ ↓ dim · ↑ brighten · S on/off · 0 off · P this panel
+status read by CLI: login-item status: status=0 notRegistered bundle=/Applications/Penumbra.app
+Penumbra quit
