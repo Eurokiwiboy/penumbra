@@ -1,27 +1,26 @@
 import AppKit
 
-/// One borderless black click-through window per screen. Opacity = dim level.
+/// One borderless black click-through window per screen, each with its own saved level.
 @MainActor
 final class Shade: ObservableObject {
     static let step = 0.05
+    static let defaultLevel = 0.3
+    struct Display: Identifiable { let id: String; let name: String }
+
     private let defaults: UserDefaults
-
-    @Published var level: Double {
-        didSet {
-            // @Published re-runs didSet on assignment, so clamp once and stop when already clamped.
-            let c = Self.clamp(level)
-            if c != level { level = c; return }
-            defaults.set(level, forKey: "level"); apply()
-        }
-    }
+    /// Level per display, keyed by the display's UUID so it survives replugging and reboots.
+    @Published private(set) var levels: [String: Double]
     @Published var isOn: Bool { didSet { defaults.set(isOn, forKey: "isOn"); apply() } }
+    @Published private(set) var displays: [Display] = []
+    private(set) var rebuildCount = 0
+    private(set) var lastRebuild = Date.distantPast
 
-    private var windows: [NSWindow] = []
+    private var windows: [String: NSWindow] = [:]
     private var observers: [NSObjectProtocol] = []
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        level = Self.clamp(defaults.object(forKey: "level") as? Double ?? 0.3)
+        levels = (defaults.dictionary(forKey: "levels") as? [String: Double]) ?? [:]
         isOn = defaults.object(forKey: "isOn") as? Bool ?? true
         rebuild()
         let rebuildOnMain: @Sendable (Notification) -> Void = { [weak self] _ in
@@ -33,15 +32,41 @@ final class Shade: ObservableObject {
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main, using: rebuildOnMain))
     }
 
-    func dimmer() { level += Self.step; isOn = true }
-    func brighter() { level -= Self.step }
+    /// The level a display uses; a display seen for the first time takes the old single level, else 30 %.
+    func level(for id: String) -> Double {
+        levels[id] ?? Self.clamp(defaults.object(forKey: "level") as? Double ?? Self.defaultLevel)
+    }
+
+    func setLevel(_ v: Double, for id: String) {
+        levels[id] = Self.clamp(v)
+        defaults.set(levels, forKey: "levels")
+        apply()
+    }
+
+    /// Shortcuts act on every display.
+    func dimmer() { displays.forEach { setLevel(level(for: $0.id) + Self.step, for: $0.id) }; isOn = true }
+    func brighter() { displays.forEach { setLevel(level(for: $0.id) - Self.step, for: $0.id) } }
     func toggle() { isOn.toggle() }
-    func panic() { level = 0 }
+    func panic() { displays.forEach { setLevel(0, for: $0.id) } }
 
     func rebuild() {
-        windows.forEach { $0.orderOut(nil) }
-        windows = NSScreen.screens.map(makeWindow)
+        windows.values.forEach { $0.orderOut(nil) }
+        windows = [:]
+        displays = NSScreen.screens.map { screen in
+            let id = Self.uuid(of: screen)
+            windows[id] = makeWindow(for: screen)
+            return Display(id: id, name: screen.localizedName)
+        }
+        rebuildCount += 1
+        if ProcessInfo.processInfo.environment["PENUMBRA_TRACE"] != nil { NSLog("Penumbra rebuild %d", rebuildCount) }
+        lastRebuild = Date()
         apply()
+    }
+
+    nonisolated static func uuid(of screen: NSScreen) -> String {
+        let num = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value ?? 0
+        guard let u = CGDisplayCreateUUIDFromDisplayID(num)?.takeRetainedValue() else { return "display-\(num)" }
+        return CFUUIDCreateString(nil, u) as String
     }
 
     private func makeWindow(for screen: NSScreen) -> NSWindow {
@@ -59,10 +84,9 @@ final class Shade: ObservableObject {
     }
 
     private func apply() {
-        let alpha = isOn ? level : 0
         // Windows stay ordered in at alpha 0 when off: re-ordering them in took up to 105 ms.
-        for w in windows {
-            w.alphaValue = alpha
+        for (id, w) in windows {
+            w.alphaValue = isOn ? level(for: id) : 0
             if !w.isVisible { w.orderFrontRegardless() }
         }
     }

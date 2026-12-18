@@ -8,8 +8,11 @@ struct Controls: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("Shade on", isOn: $shade.isOn)
-            Text("Dim \(Int((shade.level * 100).rounded())) %")
-            Slider(value: $shade.level, in: 0...0.9, step: Shade.step).frame(width: 200)
+            ForEach(shade.displays) { d in
+                Text("\(d.name): \(Int((shade.level(for: d.id) * 100).rounded())) %")
+                Slider(value: Binding(get: { shade.level(for: d.id) }, set: { shade.setLevel($0, for: d.id) }),
+                       in: 0...0.9, step: Shade.step).frame(width: 220)
+            }
             Toggle("Launch at login", isOn: Binding(get: { login.enabled }, set: { login.set($0) }))
             if let e = login.lastError { Text(e).font(.caption).foregroundStyle(.red) }
             Text("⌃⌥⌘ ↓ dim · ↑ brighten · S on/off · 0 off · P this panel").font(.caption).foregroundStyle(.secondary)
