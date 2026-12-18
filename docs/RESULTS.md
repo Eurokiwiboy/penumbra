@@ -63,3 +63,21 @@ What changed so it never traps you: every action has a shortcut, Control-Option-
 ### Bug caught by the new tests
 
 `level` clamped itself inside `didSet`. With `@Published` that re-entered `didSet` forever and crashed. It now clamps once and stops.
+
+## P3 (18 Dec 2026)
+
+G2 (screenshots): Elliott confirmed on 18 Dec that a Cmd-Shift-3 screenshot is not dimmed. Passed.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Each display keeps its own level, keyed by display UUID, saved across relaunch | PASS. Unit test, plus a live run with the two sliders set to 90 % and 20 %, which gave two different overlay values | `evidence/p3-unit-tests.log`, `evidence/p3-live-tests.txt` |
+| A display seen for the first time takes the old single level | PASS (unit test) | same |
+| A screen-change notification rebuilds the overlays within 2 s | PASS in a unit test; the test fails when the observer is removed. This simulates the notification and is not a real plug | `evidence/p3-unit-tests.log` |
+| Real plug and unplug of a display | NOT DONE. Needs Elliott | |
+| All P2 checks after the change | PASS. Live run 11 of 11 checks; shortcuts 28 presses, 0 failures, slowest 80.4 ms | `evidence/p3-live-tests.txt`, `evidence/p3-hotkeys.txt` |
+| Memory under 50 MB (AC7) | PASS. Footprint 18 MB, peak 19 MB, read with `footprint`, the measure Activity Monitor shows. RSS is 77 MB because it counts shared system frameworks; the 80 MB in P2 was that RSS figure | `evidence/p3-memory-cpu.txt` |
+| Idle CPU under 1 % over 60 s (AC7) | NOT MET. Four 60 s readings gave 0.7, 1.4, 1.9 and 2.5 %. A 3 s sample showed the main thread idle in 2,248 of 2,276 samples and no overlay rebuilds. The Mac was in use during some readings, so the cause is open for P5 | same |
+
+### Menu bar icon
+
+The macOS 27.3 Menu Bar settings pane (its English strings, read from the system on 18 Dec) has an "Allow in the Menu Bar" list with a switch per app, and per-item choices "Always Show in Menu Bar", "When Space Allows" and "Don't Show in Menu Bar". So an item can be hidden by that switch, or dropped when the bar is full. I could not find where the setting is stored, so I cannot read Penumbra's state. Elliott to check in System Settings, Menu Bar.

@@ -34,7 +34,8 @@ Press Control-Option-Command-0. The overlay only exists while the process runs, 
 ## Known limits
 
 - The cursor is not dimmed (an overlay window cannot cover it).
-- The menu bar icon may be hidden when the menu bar is full. Use the shortcuts or open the app again for the panel.
+- The menu bar icon may be hidden. On macOS 27 check System Settings, Menu Bar: the "Allow in the Menu Bar" list must have Penumbra switched on, and items set to "When Space Allows" drop out when the bar is full, which happens sooner next to the notch. Fewer menu bar items, or Command-dragging Penumbra's icon to the right, gives it room. Otherwise use the shortcuts, or open the app again for the panel.
+- Each display has its own level, saved by display. The shortcuts move every display together.
 - See `docs/RESULTS.md` for what has been tested and how.
 
 ## Clean room
