@@ -1,0 +1,6 @@
+# Memory and CPU Fri Dec 18 01:42:17 CET 2026
+Penumbra [15751]: 64-bit    Footprint: 18 MB (16384 bytes per page)
+    phys_footprint: 18 MB
+    phys_footprint_peak: 19 MB
+rss_kb  78560
+cpu time over 60 s:   0:00.24 ->   0:01.73

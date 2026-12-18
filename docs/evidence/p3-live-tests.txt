@@ -1,0 +1,13 @@
+INFO menu bars seen by System Events after launch: 2 (2 = icon exposed; macOS 27 hides some items, so not a pass/fail check)
+PASS one overlay per screen (got 2)
+PASS default level (got 0.30 0.30 )
+PASS slider 0.9 label=[Built-in Retina Display: 90 %] (got 0.90 0.90 )
+PASS slider 0.55 label=[Built-in Retina Display: 55 %] (got 0.55 0.55 )
+PASS slider 0.05 label=[Built-in Retina Display: 5 %] (got 0.05 0.05 )
+PASS each display keeps its own level (got 2)
+PASS toggle off sets overlays to alpha 0 (got 0.00 0.00 )
+PASS toggle on restores [ax: Built-in Retina Display: 5 %] (got 0.05 0.05 )
+PASS kill -9 trial 1 removes overlays (got 0)
+PASS kill -9 trial 2 removes overlays (got 0)
+PASS kill -9 trial 3 removes overlays (got 0)
+INFO menu bars after relaunch: 1

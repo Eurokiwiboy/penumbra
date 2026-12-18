@@ -1,0 +1,35 @@
+Building for debugging...
+[3 / 13] Penumbra-product
+[9 / 19] Penumbra-product
+[15 / 26] Penumbra
+[19 / 28] Penumbra-product
+[22 / 27] PenumbraTests-product
+[27 / 30] PenumbraTests-product
+[31 / 35] PenumbraTests-product
+Build complete! (1.95 secs)
+Test Suite 'All tests' started at 2026-12-18 01:40:22.965.
+Test Suite 'PenumbraTests.xctest' started at 2026-12-18 01:40:22.965.
+Test Suite 'ClampTests' started at 2026-12-18 01:40:22.965.
+Test Case '-[PenumbraTests.ClampTests testClampSnapsToFivePercentWithinRange]' started.
+Test Case '-[PenumbraTests.ClampTests testClampSnapsToFivePercentWithinRange]' passed (0.000 seconds).
+Test Suite 'ClampTests' passed at 2026-12-18 01:40:22.966.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'ShadeTests' started at 2026-12-18 01:40:22.966.
+Test Case '-[PenumbraTests.ShadeTests testEachDisplayKeepsItsOwnLevelAcrossARelaunch]' started.
+Test Case '-[PenumbraTests.ShadeTests testEachDisplayKeepsItsOwnLevelAcrossARelaunch]' passed (0.138 seconds).
+Test Case '-[PenumbraTests.ShadeTests testOldSingleLevelSeedsNewDisplays]' started.
+Test Case '-[PenumbraTests.ShadeTests testOldSingleLevelSeedsNewDisplays]' passed (0.008 seconds).
+Test Case '-[PenumbraTests.ShadeTests testScreenChangeNotificationRebuildsWithinTwoSeconds]' started.
+Test Case '-[PenumbraTests.ShadeTests testScreenChangeNotificationRebuildsWithinTwoSeconds]' passed (0.044 seconds).
+Test Case '-[PenumbraTests.ShadeTests testShortcutActionsStepAndClampEveryDisplay]' started.
+Test Case '-[PenumbraTests.ShadeTests testShortcutActionsStepAndClampEveryDisplay]' passed (0.018 seconds).
+Test Suite 'ShadeTests' passed at 2026-12-18 01:40:23.174.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.207 (0.208) seconds
+Test Suite 'PenumbraTests.xctest' passed at 2026-12-18 01:40:23.174.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.208 (0.209) seconds
+Test Suite 'All tests' passed at 2026-12-18 01:40:23.174.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.208 (0.210) seconds
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
