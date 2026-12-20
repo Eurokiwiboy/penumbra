@@ -172,3 +172,49 @@ What I read on the Mac afterwards (20 Dec, about 18:56): the last boot was 19 De
 | AC9 | Screenshots undimmed or accepted | PASS | Elliott confirmed Cmd-Shift-3 is not dimmed (G2) |
 | AC10 | No network connections | PASS | `evidence/p5-ac10-network.txt` |
 | AC11 | Clean-room log kept, no other app's code, name or images | PASS | `evidence/p5-ac11-cleanroom.txt` |
+
+## P8 (20 Dec 2026): brand icon, menu bar glyph, menu bar visibility
+
+Named P8 because P7 above already holds Elliott's manual checks.
+
+### App icon: PASS
+
+`scripts/build.sh` builds `AppIcon.iconset` from `assets/brand/icon_*.png` (16 to 512 and each @2x, 10 files), runs `iconutil`, puts `AppIcon.icns` in `Contents/Resources` and `scripts/Info.plist` sets `CFBundleIconFile`. This runs on every build.
+
+`qlmanage -t -s 256` hung with no output twice (killed after 120 s and 25 s), so the thumbnail comes from `scripts/iconthumb.swift`, which renders the icon Icon Services gives Finder (`NSWorkspace.icon(forFile:)`).
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Built app's icon vs `assets/brand/icon_256.png`, mean absolute difference per channel | 0.00 of 255 (TextEdit as control: 91.92) | `evidence/p8-icon-thumb.png`, `evidence/p8-icon-compare.txt` |
+
+### Menu bar glyph: built, not seen by eye
+
+`menuBarImage()` loads `glyph_36.png` and `glyph_72.png` from the bundle as one 18 pt template image (`isTemplate = true`), and falls back to the SF Symbol `circle.lefthalf.filled` when the files are missing (as under `swift test`).
+
+### Menu bar visibility: AppKit NSStatusItem kept
+
+Two variants behind one code path, chosen by `PENUMBRA_STATUS_ITEM`: SwiftUI `MenuBarExtra` and an AppKit `NSStatusItem` (fixed length 24, `autosaveName`, popover with the same controls). `scripts/statusitem_trial.sh` launches `build/Penumbra.app` 15 times per variant with a 1 s gap, the shade held off through the argument domain (`-isOn '<false/>'`, nothing written). With `PENUMBRA_TRACE` the app logs, 2 s after launch, every `NSStatusBarWindow` it owns: frame, `isVisible`, `occlusionState` and screen. "Visible" below means at least one such window inside that display's menu bar with `occlusionState` containing `.visible`. `scripts/statusitem_summary.py` counts it.
+
+| Run | Variant | Traced | Visible on SAMSUNG (external) | Visible on built-in |
+| --- | --- | --- | --- | --- |
+| 1 | MenuBarExtra | 14 of 15 | 14 of 15 | 0 of 15 |
+| 1 | NSStatusItem | 15 of 15 | 15 of 15 | 0 of 15 |
+| 2 | MenuBarExtra | 15 of 15 | 15 of 15 | 0 of 15 |
+| 2 | NSStatusItem | 15 of 15 | 15 of 15 | 0 of 15 |
+
+Run 1 overlapped `swift test`; its one MenuBarExtra miss logged nothing within 2.6 s, so it was a slow launch, not proof of a hidden item. Run 2 had nothing else running. Raw logs: `evidence/p8-statusitem-*.txt`, `evidence/p8-run2/`, summary `evidence/p8-statusitem-summary.txt`.
+
+Findings:
+- On the external display both variants were shown every time in run 2. The NSStatusItem sat at the same x (-1225) in all 30 launches; MenuBarExtra's copies moved between launches. NSStatusItem is now the default (30 of 30); `PENUMBRA_STATUS_ITEM=menubarextra` brings back the old one.
+- On the built-in display neither variant was ever shown: its copy is parked at y = -39, below the screen. This matches the macOS behaviour of hiding items that do not fit beside the notch. It is not something either variant fixes; the fixes are fewer menu bar items, or the panel (⌃⌥⌘P, or opening the app again).
+- The window server's own list (`scripts/windows.swift`) shows no status bar window owned by Penumbra on this macOS (27.3), so the outside check I planned gave nothing. The figures rest on the app's own AppKit view, not a screenshot.
+
+Not tested: clicking the item (no click tests run), so the NSStatusItem popover is untested.
+
+### Checks after P8
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Unit tests | PASS, 5 of 5 | `evidence/p8-unit-tests.log` |
+| Elliott's settings | Exported before. The trials added one key (`NSStatusItem VisibleCC Item-0`); I deleted it, and the domain then matched the backup line for line as XML. Penumbra left not running | `build/settings-backup-p8.plist` |
+| Installed app | Not touched. Everything ran from `build/` | |

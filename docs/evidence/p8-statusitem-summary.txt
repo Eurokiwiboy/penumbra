@@ -1,0 +1,4 @@
+docs/evidence/p8-statusitem-appkit.txt: launches 15, traced 15, visible on external 15, visible on built-in 0
+docs/evidence/p8-statusitem-menubarextra.txt: launches 15, traced 14, visible on external 14, visible on built-in 0
+docs/evidence/p8-run2/p8-statusitem-appkit.txt: launches 15, traced 15, visible on external 15, visible on built-in 0
+docs/evidence/p8-run2/p8-statusitem-menubarextra.txt: launches 15, traced 15, visible on external 15, visible on built-in 0
