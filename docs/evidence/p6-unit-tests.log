@@ -1,0 +1,34 @@
+Building for debugging...
+[1 / 11]
+[3 / 13] Penumbra-product
+[7 / 17] Penumbra-product
+[11 / 22] Penumbra
+[15 / 24] Penumbra-product
+[18 / 19] PenumbraTests-product
+Build complete! (4.53 secs)
+Test Suite 'All tests' started at 2026-12-18 20:42:27.640.
+Test Suite 'PenumbraTests.xctest' started at 2026-12-18 20:42:27.641.
+Test Suite 'ClampTests' started at 2026-12-18 20:42:27.641.
+Test Case '-[PenumbraTests.ClampTests testClampSnapsToFivePercentWithinRange]' started.
+Test Case '-[PenumbraTests.ClampTests testClampSnapsToFivePercentWithinRange]' passed (0.001 seconds).
+Test Suite 'ClampTests' passed at 2026-12-18 20:42:27.642.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ShadeTests' started at 2026-12-18 20:42:27.642.
+Test Case '-[PenumbraTests.ShadeTests testEachDisplayKeepsItsOwnLevelAcrossARelaunch]' started.
+Test Case '-[PenumbraTests.ShadeTests testEachDisplayKeepsItsOwnLevelAcrossARelaunch]' passed (0.278 seconds).
+Test Case '-[PenumbraTests.ShadeTests testOldSingleLevelSeedsNewDisplays]' started.
+Test Case '-[PenumbraTests.ShadeTests testOldSingleLevelSeedsNewDisplays]' passed (0.014 seconds).
+Test Case '-[PenumbraTests.ShadeTests testScreenChangeNotificationRebuildsWithinTwoSeconds]' started.
+Test Case '-[PenumbraTests.ShadeTests testScreenChangeNotificationRebuildsWithinTwoSeconds]' passed (0.077 seconds).
+Test Case '-[PenumbraTests.ShadeTests testShortcutActionsStepAndClampEveryDisplay]' started.
+Test Case '-[PenumbraTests.ShadeTests testShortcutActionsStepAndClampEveryDisplay]' passed (0.045 seconds).
+Test Suite 'ShadeTests' passed at 2026-12-18 20:42:28.056.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.414 (0.415) seconds
+Test Suite 'PenumbraTests.xctest' passed at 2026-12-18 20:42:28.056.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.415 (0.416) seconds
+Test Suite 'All tests' passed at 2026-12-18 20:42:28.056.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.415 (0.417) seconds
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

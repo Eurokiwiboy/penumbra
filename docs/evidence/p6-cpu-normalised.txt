@@ -1,0 +1,7 @@
+base       moved_ticks=108 events=714 ev_per_tick=6.6 cpu_ms_per_1000ev=275
+out        moved_ticks=425 events=0 ev_per_tick=0.0 cpu_ms_per_1000ev=-
+panel      moved_ticks=494 events=2810 ev_per_tick=5.7 cpu_ms_per_1000ev=278
+statusbar  moved_ticks=626 events=3382 ev_per_tick=5.4 cpu_ms_per_1000ev=269
+popup      moved_ticks=628 events=3251 ev_per_tick=5.2 cpu_ms_per_1000ev=272
+layer      moved_ticks=340 events=1943 ev_per_tick=5.7 cpu_ms_per_1000ev=268
+nocontent  moved_ticks=696 events=2919 ev_per_tick=4.2 cpu_ms_per_1000ev=263
