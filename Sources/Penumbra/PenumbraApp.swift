@@ -24,18 +24,35 @@ struct Controls: View {
     }
 }
 
+/// The menu bar image: the brand glyph as a template image, 18 pt, or the SF Symbol if the resource is missing.
+@MainActor func menuBarImage() -> NSImage {
+    let reps = ["glyph_36", "glyph_72"].compactMap { Bundle.main.url(forResource: $0, withExtension: "png") }
+        .compactMap { NSImageRep(contentsOf: $0) }
+    guard !reps.isEmpty else { return NSImage(systemSymbolName: "circle.lefthalf.filled", accessibilityDescription: "Penumbra")! }
+    let image = NSImage(size: NSSize(width: 18, height: 18))
+    reps.forEach { $0.size = image.size; image.addRepresentation($0) }
+    image.isTemplate = true
+    image.accessibilityDescription = "Penumbra"
+    return image
+}
+
 @MainActor
-final class AppModel: ObservableObject {
+final class AppModel: NSObject, ObservableObject {
+    /// AppKit NSStatusItem by default (P8: shown 30 of 30 launches, fixed position); PENUMBRA_STATUS_ITEM=menubarextra uses SwiftUI's MenuBarExtra.
+    static let useAppKitItem = ProcessInfo.processInfo.environment["PENUMBRA_STATUS_ITEM"] != "menubarextra"
     let shade = Shade()
     let login = LoginItem()
     private var hotkeys: Hotkeys?
     private var panel: NSPanel?
+    private var statusItem: NSStatusItem?
+    private var popover: NSPopover?
 
     private var traceCounts: [UInt: Int] = [:]
     private var traceMonitor: Any?
     private var traceWindows: [String: Int] = [:]
 
-    init() {
+    override init() {
+        super.init()
         if ProcessInfo.processInfo.environment["PENUMBRA_TRACE"] != nil {
             // Counts the events the app receives, by type, to find what wakes it while idle.
             traceMonitor = NSEvent.addLocalMonitorForEvents(matching: .any) { [weak self] e in
@@ -54,6 +71,43 @@ final class AppModel: ObservableObject {
             .init(keyCode: 0x01, action: { [weak self] in self?.shade.toggle() }),    // S
             .init(keyCode: 0x23, action: { [weak self] in self?.showPanel() }),       // P
         ])
+    }
+
+    func didFinishLaunching() {
+        if Self.useAppKitItem {
+            let item = NSStatusBar.system.statusItem(withLength: 24)
+            item.autosaveName = "PenumbraStatusItem"
+            item.button?.image = menuBarImage()
+            item.button?.target = self
+            item.button?.action = #selector(togglePopover)
+            statusItem = item
+        }
+        if ProcessInfo.processInfo.environment["PENUMBRA_TRACE"] != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { MainActor.assumeIsolated { self.traceStatusItem() } }
+        }
+    }
+
+    @objc private func togglePopover() {
+        guard let button = statusItem?.button else { return }
+        if popover?.isShown == true { popover?.performClose(nil); return }
+        if popover == nil {
+            let p = NSPopover()
+            p.behavior = .transient
+            p.contentViewController = NSHostingController(rootView: Controls(shade: shade, login: login))
+            popover = p
+        }
+        popover?.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+    }
+
+    /// Logs where the menu bar item's window is, for either variant: its frame, whether it is visible, and its screen.
+    private func traceStatusItem() {
+        let variant = Self.useAppKitItem ? "appkit" : "menubarextra"
+        let windows = NSApp.windows.filter { String(describing: type(of: $0)).contains("StatusBar") }
+        NSLog("Penumbra statusitem variant=%@ windows=%d", variant, windows.count)
+        for w in windows {
+            NSLog("Penumbra statusitem variant=%@ class=%@ frame=%@ isVisible=%d occlusionVisible=%d screen=%@", variant, String(describing: type(of: w)),
+                  NSStringFromRect(w.frame), w.isVisible ? 1 : 0, w.occlusionState.contains(.visible) ? 1 : 0, w.screen?.localizedName ?? "nil")
+        }
     }
 
     /// Fallback when the menu bar icon is hidden (a full menu bar drops items).
@@ -78,6 +132,9 @@ private let kVK_ANSI_0Code = 0x1D
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor static var model: AppModel?
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        MainActor.assumeIsolated { AppDelegate.model?.didFinishLaunching() }
+    }
     /// Opening the app again (Finder, Spotlight, `open`) shows the panel.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         MainActor.assumeIsolated { AppDelegate.model?.showPanel() }
@@ -111,8 +168,10 @@ struct PenumbraApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("Penumbra", systemImage: "circle.lefthalf.filled") {
+        MenuBarExtra(isInserted: .constant(!AppModel.useAppKitItem)) {
             Controls(shade: model.shade, login: model.login)
+        } label: {
+            Image(nsImage: menuBarImage())
         }
         .menuBarExtraStyle(.window)
     }
