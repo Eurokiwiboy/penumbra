@@ -73,7 +73,7 @@ G2 (screenshots): Elliott confirmed on 18 Dec that a Cmd-Shift-3 screenshot is n
 | Each display keeps its own level, keyed by display UUID, saved across relaunch | PASS. Unit test, plus a live run with the two sliders set to 90 % and 20 %, which gave two different overlay values | `evidence/p3-unit-tests.log`, `evidence/p3-live-tests.txt` |
 | A display seen for the first time takes the old single level | PASS (unit test) | same |
 | A screen-change notification rebuilds the overlays within 2 s | PASS in a unit test; the test fails when the observer is removed. This simulates the notification and is not a real plug | `evidence/p3-unit-tests.log` |
-| Real plug and unplug of a display | NOT DONE. Needs Elliott | |
+| Real plug and unplug of a display | Not done in P3, see P7 | |
 | All P2 checks after the change | PASS. Live run 11 of 11 checks; shortcuts 28 presses, 0 failures, slowest 80.4 ms | `evidence/p3-live-tests.txt`, `evidence/p3-hotkeys.txt` |
 | Memory under 50 MB (AC7) | PASS. Footprint 18 MB, peak 19 MB, read with `footprint`, the measure Activity Monitor shows. RSS is 77 MB because it counts shared system frameworks; the 80 MB in P2 was that RSS figure | `evidence/p3-memory-cpu.txt` |
 | Idle CPU under 1 % over 60 s (AC7) | NOT MET. Four 60 s readings gave 0.7, 1.4, 1.9 and 2.5 %. A 3 s sample showed the main thread idle in 2,248 of 2,276 samples and no overlay rebuilds. The Mac was in use during some readings, so the cause is open for P5 | same |
@@ -99,10 +99,10 @@ Elliott was using the Mac during this run (a game was frontmost). I stopped the 
 | --- | --- | --- | --- |
 | AC1 | 0 to 90 % in 5 % steps, opacity within 1 % | PASS | Unit tests 5 of 5 (`evidence/p5-unit-tests.log`); live 90, 55, 5 % (`evidence/p3-live-tests.txt`) |
 | AC2 | Shortcuts react under 100 ms | PASS | 112 presses over 4 runs, 0 failures, slowest 80.4 ms (`evidence/p2-hotkeys-run*.txt`, `evidence/p3-hotkeys.txt`). Not re-run in P5 because it changes the shade while Elliott works; the code paths did not change |
-| AC3 | Covers full-screen Safari, full-screen video, every Space, each display, 10 of 10 | PARTLY. Automated: 10 of 10 full-screen trials with both overlays on screen. Elliott: Safari full screen across Spaces, once. Full-screen video and 10 manual trials: NEEDS ELLIOTT | `evidence/p5-ac3-ac4-probes.txt` |
+| AC3 | Covers full-screen Safari, full-screen video, every Space, each display, 10 of 10 | PARTLY. Automated: 10 of 10 full-screen trials with both overlays on screen. Elliott: Safari full screen across Spaces, once. Full-screen video: see P7 | `evidence/p5-ac3-ac4-probes.txt` |
 | AC4 | Clicks and scrolls reach apps underneath, 20 of 20 | PARTLY. Full screen 10 of 10 click and scroll. Windowed 15 of 20: all 5 misses were with another app's window above the probe, not the shade; control run without Penumbra passed. Negative control blocked 3 of 3 | same |
-| AC5 | Own level per display; plug and unplug handled within 2 s, 5 cycles | Per display PASS. Screen-change rebuild PASS in a unit test. Real plug cycles: NEEDS ELLIOTT | `evidence/p3-unit-tests.log`, `evidence/p3-live-tests.txt` |
-| AC6 | Settings survive relaunch and reboot; launch at login works | Relaunch PASS. Reboot: NEEDS ELLIOTT. Login item: works from `build/`, FAILS from /Applications on this Mac (see P4) | `evidence/p2-persist-login.txt` |
+| AC5 | Own level per display; plug and unplug handled within 2 s, 5 cycles | Per display PASS. Screen-change rebuild PASS in a unit test. Real plug cycles: see P7 | `evidence/p3-unit-tests.log`, `evidence/p3-live-tests.txt` |
+| AC6 | Settings survive relaunch and reboot; launch at login works | Relaunch PASS. Reboot: see P7. Login item: failed from /Applications in P4, passes since P6 | `evidence/p2-persist-login.txt` |
 | AC7 | Idle CPU under 1 % over 60 s; memory under 50 MB | Memory PASS, 18 MB footprint. CPU FAIL while the mouse moves: 1.3, 1.3 and 1.6 % over three minutes with about 2,200 to 2,800 mouse-moved events a minute (10 s counts summed in sixes; the windows line up with the minutes only roughly) | `evidence/p3-memory-cpu.txt`, `evidence/p5-cpu-minutes.txt`, `evidence/p5-cpu-events.txt` |
 | AC8 | `kill -9` restores full brightness, 3 trials | PASS, 3 of 3 in every live run, overlays gone within 0.3 s | `evidence/p3-live-tests.txt` |
 | AC9 | Screenshots undimmed or accepted | PASS, Elliott confirmed Cmd-Shift-3 is not dimmed | G2 |
@@ -152,3 +152,23 @@ Recommendation: accept about 1 to 1.5 % of one core while the pointer moves, and
 | Unit tests | PASS, 5 of 5 | `evidence/p6-unit-tests.log` |
 | Live checks (`scripts/live_test.sh`) | NOT RE-RUN. The only app change is a command-line path that exits before any window exists. The live script sets the shade to 90 % and steals focus, and the Mac was in use | |
 | Elliott's settings | Exported before, re-imported after, matched the backup byte for byte (as XML). Penumbra left not running, as found | `build/settings-backup-p6.plist` |
+
+## P7 (20 Dec 2026): Elliott's manual checks and final status
+
+Elliott reported on 20 Dec that the manual checks "all passed". They cover full-screen video with the shade on, five display plug and unplug cycles, settings after a restart, and launch at login. He gave no numbers, timings or evidence files, so the rows below say "reported" and are not measurements.
+
+What I read on the Mac afterwards (20 Dec, about 18:56): the last boot was 19 Dec 15:04, and the saved levels (25 % and 70 %, shade on) match the backup from 18 Dec. Penumbra was not running and its login item read `notFound` (3), so launch at login was not on at that moment. I did not see it working after a restart myself.
+
+| AC | Criterion | Final status | Basis |
+| --- | --- | --- | --- |
+| AC1 | 0 to 90 % in 5 % steps, opacity within 1 % | PASS | Unit and live tests (P5) |
+| AC2 | Shortcuts react under 100 ms | PASS | 112 presses, 0 failures, slowest 80.4 ms (P2, P3) |
+| AC3 | Covers full-screen Safari, full-screen video, every Space, each display, 10 of 10 | PASS, part reported | Automated full-screen trials 10 of 10 (P5). Safari across Spaces checked by Elliott (G1). Full-screen video reported by Elliott, number of trials not given |
+| AC4 | Clicks and scrolls reach apps underneath, 20 of 20 | PARTLY | Full screen 10 of 10. Windowed 15 of 20: the 5 misses had another app's window above the probe. Not re-run since P5 |
+| AC5 | Own level per display; plug and unplug handled within 2 s, 5 cycles | PASS, part reported | Per display and rebuild tested (P3). Real plug cycles reported by Elliott, the 2 s limit was not timed |
+| AC6 | Settings survive relaunch and reboot; launch at login works | PASS, part reported | Relaunch tested (P2). Login item switches on and off from /Applications (P6). Reboot and launch at login reported by Elliott |
+| AC7 | Idle CPU under 1 % over 60 s; memory under 50 MB | Memory PASS. CPU NOT MET, accepted | 18 MB footprint (P3). About 1 to 1.5 % of one core while the pointer moves (P5, P6). Elliott chose to accept this on 18 Dec |
+| AC8 | `kill -9` restores full brightness, 3 trials | PASS | 3 of 3 (P3) |
+| AC9 | Screenshots undimmed or accepted | PASS | Elliott confirmed Cmd-Shift-3 is not dimmed (G2) |
+| AC10 | No network connections | PASS | `evidence/p5-ac10-network.txt` |
+| AC11 | Clean-room log kept, no other app's code, name or images | PASS | `evidence/p5-ac11-cleanroom.txt` |
