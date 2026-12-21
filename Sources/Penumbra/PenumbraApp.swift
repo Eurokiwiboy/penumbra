@@ -89,8 +89,11 @@ final class AppModel: NSObject, ObservableObject {
         if ProcessInfo.processInfo.environment["PENUMBRA_TRACE"] != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { MainActor.assumeIsolated { self.traceStatusItem() } }
         }
-        if shade.isFirstRun {
-            trace("first run: panel shown, shade off until switched on")
+        // A login item launch carries keyAELaunchedAsLogInItem in its open-application event; then stay quiet.
+        let atLogin = NSAppleEventManager.shared().currentAppleEvent?
+            .paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+        if shade.isFirstRun || !atLogin {
+            trace("launch: panel shown (firstRun=\(shade.isFirstRun) atLogin=\(atLogin) mainMenuItems=\(NSApp.mainMenu?.items.count ?? 0))")
             showPanel()
         }
         checkMenuBarItem(attempt: 1)
@@ -146,7 +149,7 @@ final class AppModel: NSObject, ObservableObject {
         }
     }
 
-    /// Fallback when the menu bar icon is hidden (a full menu bar drops items).
+    /// The control panel: shown at launch (not at login), from the Dock icon, ⌃⌥⌘P, and when the menu bar icon is hidden.
     func showPanel() {
         if panel == nil {
             let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 260, height: 220),
