@@ -1,0 +1,11 @@
+== case existing (pid 20148)
+(no first-run log line)
+layer=1000 onscreen=1 alpha=0 bounds=-3840,-831 3840x2160
+layer=1000 onscreen=1 alpha=0 bounds=0,0 2056x1329
+== case first (pid 20282)
+Penumbra first run: panel shown, shade off until switched on
+Penumbra panel frame={{-2064, 1413}, {288, 245}} visible=true onActiveSpace=true occlusionVisible=true screen=SAMSUNG
+layer=1000 onscreen=1 alpha=0 bounds=0,0 2056x1329
+layer=1000 onscreen=1 alpha=0 bounds=-3840,-831 3840x2160
+layer=1001 onscreen=1 alpha=1 bounds=-2064,-329 288x245
+settings restored: identical to backup

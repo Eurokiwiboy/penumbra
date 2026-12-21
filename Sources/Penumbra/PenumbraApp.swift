@@ -85,6 +85,38 @@ final class AppModel: NSObject, ObservableObject {
         if ProcessInfo.processInfo.environment["PENUMBRA_TRACE"] != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { MainActor.assumeIsolated { self.traceStatusItem() } }
         }
+        if shade.isFirstRun {
+            trace("first run: panel shown, shade off until switched on")
+            showPanel()
+        }
+        checkMenuBarItem(attempt: 1)
+    }
+
+    private func trace(_ message: String) {
+        if ProcessInfo.processInfo.environment["PENUMBRA_TRACE"] != nil { NSLog("Penumbra %@", message) }
+    }
+
+    /// True if any menu bar item window is drawn inside a screen's menu bar strip (the top 50 pt); a hidden item is parked off screen.
+    nonisolated static func itemOnScreen(windows: [(frame: NSRect, drawn: Bool)], screens: [NSRect]) -> Bool {
+        let strips = screens.map { NSRect(x: $0.minX, y: $0.maxY - 50, width: $0.width, height: 50) }
+        return windows.contains { w in w.drawn && strips.contains { $0.contains(NSPoint(x: w.frame.midX, y: w.frame.midY)) } }
+    }
+
+    /// Checks once a second from 1 s to 8 s (a slow launch is not a hidden item); if the menu bar item never shows, opens the panel once so the controls are reachable.
+    /// PENUMBRA_ASSUME_HIDDEN=1 forces the hidden case (test hook).
+    private func checkMenuBarItem(attempt: Int) {
+        let windows = NSApp.windows.filter { String(describing: type(of: $0)).contains("StatusBar") }
+            .map { (frame: $0.frame, drawn: $0.isVisible && $0.occlusionState.contains(.visible)) }
+        let shown = ProcessInfo.processInfo.environment["PENUMBRA_ASSUME_HIDDEN"] == nil
+            && Self.itemOnScreen(windows: windows, screens: NSScreen.screens.map(\.frame))
+        if shown {
+            trace("menu bar item on screen after \(attempt) s: no panel")
+        } else if attempt < 8 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { MainActor.assumeIsolated { self.checkMenuBarItem(attempt: attempt + 1) } }
+        } else {
+            trace("menu bar item not on screen after 8 s: panel shown")
+            if panel?.isVisible != true { showPanel() }
+        }
     }
 
     @objc private func togglePopover() {
@@ -117,6 +149,7 @@ final class AppModel: NSObject, ObservableObject {
                             styleMask: [.titled, .closable, .utilityWindow], backing: .buffered, defer: false)
             p.title = "Penumbra"
             p.isReleasedWhenClosed = false
+            p.hidesOnDeactivate = false  // a panel shown at launch must stay up even if macOS refuses to activate the app
             p.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1) // above the shade
             p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
             p.contentView = NSHostingView(rootView: Controls(shade: shade, login: login))
@@ -126,6 +159,10 @@ final class AppModel: NSObject, ObservableObject {
         }
         panel?.orderFrontRegardless()
         NSApp.activate(ignoringOtherApps: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { MainActor.assumeIsolated {
+            guard let p = self.panel else { return }
+            self.trace("panel frame=\(NSStringFromRect(p.frame)) visible=\(p.isVisible) onActiveSpace=\(p.isOnActiveSpace) occlusionVisible=\(p.occlusionState.contains(.visible)) screen=\(p.screen?.localizedName ?? "nil")")
+        } }
     }
 }
 private let kVK_ANSI_0Code = 0x1D
