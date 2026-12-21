@@ -74,6 +74,10 @@ final class AppModel: NSObject, ObservableObject {
     }
 
     func didFinishLaunching() {
+        Watchdog.start()
+        if ProcessInfo.processInfo.environment["PENUMBRA_TEST_HANG"] == "1" {  // test hook: hang the main thread 3 s after launch
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { sleep(60) }
+        }
         if Self.useAppKitItem {
             let item = NSStatusBar.system.statusItem(withLength: 24)
             item.autosaveName = "PenumbraStatusItem"

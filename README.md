@@ -43,6 +43,10 @@ Opening Penumbra again while it runs also shows the control panel. Level and on/
 
 Press Control-Option-Command-0. The overlay only exists while the process runs, so Quit, or `killall Penumbra`, also restores the screen.
 
+If Penumbra hangs (its main thread stops answering for 5 s), a watchdog ends the process and the screen comes back by itself within about 6 s.
+
+The watchdog cannot help if the whole process is stopped, for example by a debugger or `kill -STOP`: then nothing in it runs and the dimming stays. Run `killall -9 Penumbra` in Terminal, or open Activity Monitor, select Penumbra and Force Quit.
+
 ## Known limits
 
 - Launch at login is tied to the first copy that switched it on. If the panel says "Operation not permitted (status 3)", remove the old Penumbra entry in System Settings, General, Login Items, then switch it on again from the copy you use.
