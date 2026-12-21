@@ -4,7 +4,7 @@ A small macOS menu bar app that dims each display with a black, click-through ov
 
 ## Install
 
-Needs Xcode (tested with Xcode 27.3, Swift 6.4, macOS 27.3 on a MacBook Pro M3 Max).
+Needs Xcode (tested with Xcode 27.3, Swift 6.4, macOS 27.3 on a MacBook Pro M3 Max). Tested on that one Mac only: other Macs, M5 models included, and other macOS versions are untested.
 
 ```bash
 ./scripts/install.sh
@@ -37,7 +37,7 @@ Control-Option-Command plus:
 | 0 | Level to 0 (panic) |
 | P | Show the control panel |
 
-Opening Penumbra again while it runs also shows the control panel. Level and on/off are remembered. Launch at login is a toggle in the panel.
+Opening Penumbra again while it runs also shows the control panel. The first time Penumbra runs, it opens the panel with the shade off; nothing dims until you switch it on. Level and on/off are remembered. Launch at login is a toggle in the panel.
 
 ## If the screen stays dark
 
@@ -52,7 +52,8 @@ The watchdog cannot help if the whole process is stopped, for example by a debug
 - Launch at login is tied to the first copy that switched it on. If the panel says "Operation not permitted (status 3)", remove the old Penumbra entry in System Settings, General, Login Items, then switch it on again from the copy you use.
 
 - The cursor is not dimmed (an overlay window cannot cover it).
-- The menu bar icon may be hidden. On macOS 27 check System Settings, Menu Bar: the "Allow in the Menu Bar" list must have Penumbra switched on, and items set to "When Space Allows" drop out when the bar is full, which happens sooner next to the notch. Fewer menu bar items, or Command-dragging Penumbra's icon to the right, gives it room. Otherwise use the shortcuts, or open the app again for the panel.
+- The menu bar icon may be hidden, most often on a laptop display, where the notch leaves less room: macOS drops items when the bar is full. If the icon is in no menu bar 8 s after launch, Penumbra opens the panel once by itself. The panel is always Control-Option-Command-P, or open the app again.
+- Details on the hidden icon: On macOS 27 check System Settings, Menu Bar: the "Allow in the Menu Bar" list must have Penumbra switched on, and items set to "When Space Allows" drop out when the bar is full, which happens sooner next to the notch. Fewer menu bar items, or Command-dragging Penumbra's icon to the right, gives it room. Otherwise use the shortcuts, or open the app again for the panel.
 - Each display has its own level, saved by display. The shortcuts move every display together.
 - See `docs/RESULTS.md` for what has been tested and how.
 

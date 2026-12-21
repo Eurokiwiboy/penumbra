@@ -1,0 +1,93 @@
+pid=90458
+== T1 $ ./alllayers
+owner=Penumbra layer=1000 alpha=0.05000000074505806 bounds=-3840,-831 3840x2160
+owner=Penumbra layer=1000 alpha=0.05000000074505806 bounds=0,0 2056x1329
+owner=OpenBot layer=25 alpha=1 bounds=-2227,-831 614x50
+owner=OpenBot layer=25 alpha=1 bounds=721,0 614x62
+owner=Window Server layer=24 alpha=1 bounds=-3840,-831 3840x30
+owner=Window Server layer=24 alpha=1 bounds=0,0 2056x39
+== T2 $ screencapture -x -R -3840,0,3840,40 (Cocoa) and -D 1/-D 2
+could not create image from rect
+exit 1
+could not create image from rect
+exit 1
+== T3 $ spctl -a -vv
+/Applications/Penumbra.app: rejected
+$ codesign -dv --verbose=4
+Executable=/Applications/Penumbra.app/Contents/MacOS/Penumbra
+Identifier=com.ekblabs.penumbra
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=685 flags=0x2(adhoc) hashes=15+3 location=embedded
+VersionPlatform=1
+VersionMin=917504
+VersionSDK=917504
+Hash type=sha256 size=32
+CandidateCDHash sha256=0bb6d329522dc8cff3419d713cacd6911a72d78d
+CandidateCDHashFull sha256=0bb6d329522dc8cff3419d713cacd6911a72d78d8581272da63c76643ce8f5f3
+Hash choices=sha256
+CMSDigest=0bb6d329522dc8cff3419d713cacd6911a72d78d8581272da63c76643ce8f5f3
+CMSDigestType=2
+Executable Segment base=0
+Executable Segment limit=81920
+Executable Segment flags=0x1
+Page size=16384
+CDHash=0bb6d329522dc8cff3419d713cacd6911a72d78d
+Signature=adhoc
+Info.plist entries=9
+TeamIdentifier=not set
+Sealed Resources version=2 rules=13 files=3
+Internal requirements count=0 size=12
+Total signatures=1
+Chosen signature=1
+$ xattr
+com.apple.provenance
+(xattr exit 0)
+== T4
+sample 1 $ lsof -nP -i -a -p 90458
+(lsof exit 1)
+$ netstat -anv | grep -w 90458
+(netstat done)
+sample 2 $ lsof -nP -i -a -p 90458
+(lsof exit 1)
+$ netstat -anv | grep -w 90458
+(netstat done)
+sample 3 $ lsof -nP -i -a -p 90458
+(lsof exit 1)
+$ netstat -anv | grep -w 90458
+(netstat done)
+== T6 $ defaults read com.ekblabs.penumbra
+{
+    "NSStatusItem VisibleCC Item-0" = 0;
+    isOn = 1;
+    level = "0.3";
+    levels =     {
+        "37D8832A-2D66-02CA-B9F7-8F30A301B230" = "0.05";
+        "CBCE99A5-AD90-4754-A152-B16E9447E8BE" = "0.05";
+    };
+}
+$ grep defaults Shade.swift
+7:    static let defaultLevel = 0.3
+24:        isOn = defaults.object(forKey: "isOn") as? Bool ?? true
+37:        levels[id] ?? Self.clamp(defaults.object(forKey: "level") as? Double ?? Self.defaultLevel)
+== T7
+Built-in Retina Display {{0, 0}, {2056, 1329}} {{0, 0}, {2056, 1290}}
+SAMSUNG {{-3840, 0}, {3840, 2160}} {{-3840, 0}, {3840, 2160}}
+== T5 level before:
+{
+    "37D8832A-2D66-02CA-B9F7-8F30A301B230" = "0.05";
+    "CBCE99A5-AD90-4754-A152-B16E9447E8BE" = "0.05";
+}
+$ kill -STOP 90458; sleep 1; alllayers; screencapture; sleep 5; kill -CONT 90458
+  PID STAT
+90458 T   
+owner=Penumbra layer=1000 alpha=0.05000000074505806 bounds=-3840,-831 3840x2160
+owner=Penumbra layer=1000 alpha=0.05000000074505806 bounds=0,0 2056x1329
+could not create image from display
+screencapture exit 1
+  PID STAT
+90458 S   
+level after:
+{
+    "37D8832A-2D66-02CA-B9F7-8F30A301B230" = "0.05";
+    "CBCE99A5-AD90-4754-A152-B16E9447E8BE" = "0.05";
+}

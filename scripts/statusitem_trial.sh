@@ -5,7 +5,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 OUT=${1:-docs/evidence}; N=${N:-15}
-for variant in menubarextra appkit; do
+for variant in ${VARIANTS:-menubarextra appkit}; do
     log="$OUT/p8-statusitem-$variant.txt"; : > "$log"
     for i in $(seq 1 "$N"); do
         env PENUMBRA_TRACE=1 PENUMBRA_STATUS_ITEM=$([ $variant = appkit ] && echo appkit || echo menubarextra) \
