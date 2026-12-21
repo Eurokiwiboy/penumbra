@@ -1,0 +1,17 @@
+Built build/Penumbra-0.2.0.dmg
+4f3eff08ac67baea3d426b2d5d8d7849254fc2771764ef28d2b636e4ce5e00b2  build/Penumbra-0.2.0.dmg
+$ hdiutil verify
+hdiutil: verify: checksum of "build/Penumbra-0.2.0.dmg" is VALID
+hdiutil: WARNING: 'hdiutil attach -readonly -nobrowse -mountpoint ...' is deprecated. Please use 'diskutil image attach --readOnly --mountOptions nobrowse --mountPoint ...' instead.
+$ ls -la mounted
+total 8
+drwx------@   4 ej    staff   204 Dec 21 12:48 .
+drwxrwxrwt  161 root  wheel  5152 Dec 21 12:48 ..
+lrwxr-xr-x@   1 ej    staff    13 Dec 21 12:48 Applications -> /Applications
+drwxr-xr-x@   3 ej    staff   102 Dec 18 00:49 Penumbra.app
+cdhash in DMG: CDHash=1f9bbea44aecfc737345d263e1591b638a75bb4b
+cdhash build:  CDHash=1f9bbea44aecfc737345d263e1591b638a75bb4b
+/tmp/penumbra-dmg.rt8H/Penumbra.app: valid on disk
+/tmp/penumbra-dmg.rt8H/Penumbra.app: satisfies its Designated Requirement
+hdiutil: WARNING: 'hdiutil detach ...' is deprecated. Please use 'diskutil eject ...' instead.
+detached
