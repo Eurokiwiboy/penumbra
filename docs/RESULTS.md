@@ -263,3 +263,23 @@ README: tested on one Mac only (MacBook Pro M3 Max, macOS 27.3; M5 and other Mac
 | NSStatusItem | 15 of 15 | 6 of 15 | 0 of 15 |
 
 Worse than P8's 15 of 15. Differences from P8: the installed Penumbra was running alongside (its own item takes a menu bar slot), and the item now sat at x -2096 or -2056 on the Samsung and 1275 on the built-in display, not -1225. Each launch was checked once, at 2.6 s. These are the app's own reports, so they say nothing about what a person sees; the Fix 1 panel covers the hidden case. Raw: `evidence/p9-trial/`.
+
+## P10 (21 Dec 2026): a normal Mac app, a DMG, installed from the DMG
+
+Commits: 3cd8154 (Dock app, panel on launch, 0.2.0), e162291 (`scripts/make_dmg.sh`), and this one (tests and docs).
+
+- `LSUIElement` is now false: Penumbra has a Dock icon and is in Command-Tab. The menu bar icon stays.
+- The panel opens on every launch except a login item launch (`keyAELaunchedAsLogInItem` in the open event). Not tested at a real login.
+- I paused at 12:47 because OBS and a game were open and the tests open the panel; I went on after Elliott's "Go".
+
+| Test | Result | Evidence |
+| --- | --- | --- |
+| Unit tests | PASS, 10 of 10 | `evidence/p10-unit-tests.log` |
+| 10 launches through LaunchServices (`open -n`), 1 s gap, shade held off | PASS, 10 of 10: activation policy regular (Dock app), panel on screen, overlays alpha 0, no crash report. App's own and window-server reports, not seen by eye | `evidence/p10-launches.txt` |
+| Hang (`PENUMBRA_TEST_HANG=1`), 3 runs | PASS: 3 of 3 gone after 9 s, no windows left; normal launch runs | `evidence/p10-hang-live.txt` |
+| DMG | PASS: `hdiutil verify` VALID; mounted read-only it holds Penumbra.app and an Applications link; app code hash 1f9bbea4... equals `build/Penumbra.app`. SHA-256 4f3eff08ac67baea3d426b2d5d8d7849254fc2771764ef28d2b636e4ce5e00b2 | `evidence/p10-dmg.txt` |
+| Install from the mounted DMG | PASS: old copy moved to `build/backup-20261221-125711-p10/`; installed copy verifies, same code hash, version 0.2.0; opened as pid 56549, regular policy, panel on screen, overlays alpha 0 | `evidence/p10-install.txt` |
+| Network, 3 samples 5 s apart | PASS: 0 sockets each | same |
+| Elliott's settings | Unchanged (XML diff against the export), shade off at 5 % | same |
+
+Not done: notarisation (needs the paid Apple Developer Program), a real login launch, a person looking at the Dock and menu bar.

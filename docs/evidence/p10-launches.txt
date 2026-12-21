@@ -1,0 +1,10 @@
+launch 1: pid 52527 policy 0 panel onscreen=1 overlays alpha=0 alpha=0 
+launch 2: pid 52776 policy 0 panel onscreen=1 overlays alpha=0 alpha=0 
+launch 3: pid 53182 policy 0 panel onscreen=1 overlays alpha=0 alpha=0 alpha=0 alpha=0 
+launch 4: pid 53404 policy 0 panel onscreen=1 overlays alpha=0 alpha=0 
+launch 5: pid 53655 policy 0 panel onscreen=1 overlays alpha=0 alpha=0 
+launch 6: pid 53985 policy 0 panel onscreen=1 overlays alpha=0 alpha=0 
+launch 7: pid 54661 policy 0 panel onscreen=1 overlays alpha=0 alpha=0 
+launch 8: pid 54772 policy 0 panel onscreen=1 overlays alpha=0 alpha=0 
+launch 9: pid 54921 policy 0 panel onscreen=1 overlays alpha=0 alpha=0 
+launch 10: pid 55041 policy 0 panel onscreen=1 overlays alpha=0 alpha=0 

@@ -1,6 +1,6 @@
 # Penumbra
 
-A small macOS menu bar app that dims each display with a black, click-through overlay window. Personal use. No network code, no gamma tables, no system settings changed.
+A small macOS app that dims each display with a black, click-through overlay window. Personal use. No network code, no gamma tables, no system settings changed.
 
 ## Install
 
@@ -15,6 +15,12 @@ open /Applications/Penumbra.app
 
 For a development run without installing: `./scripts/build.sh && open build/Penumbra.app`.
 
+### Installer (DMG)
+
+`./scripts/make_dmg.sh` builds `build/Penumbra-<version>.dmg` (Penumbra.app plus an Applications shortcut) with `hdiutil` only, and prints its SHA-256. Drag Penumbra to Applications.
+
+The app is ad hoc signed and not notarised. On this Mac it opens normally. On any other Mac, macOS blocks it the first time; the owner has to choose Open Anyway in System Settings, Privacy & Security.
+
 ## Uninstall
 
 ```bash
@@ -23,7 +29,7 @@ For a development run without installing: `./scripts/build.sh && open build/Penu
 
 It switches launch at login off, moves /Applications/Penumbra.app to the Trash and deletes the settings (`defaults delete com.ekblabs.penumbra`). Add `--keep-settings` to keep them.
 
-The build is ad-hoc signed ("Sign to Run Locally"), bundle id `com.ekblabs.penumbra`, minimum macOS 14, no Dock icon (`LSUIElement`).
+The build is ad-hoc signed ("Sign to Run Locally"), bundle id `com.ekblabs.penumbra`, minimum macOS 14, with a Dock icon (since 0.2.0) and a menu bar icon.
 
 ## Shortcuts
 
@@ -37,7 +43,7 @@ Control-Option-Command plus:
 | 0 | Level to 0 (panic) |
 | P | Show the control panel |
 
-Opening Penumbra again while it runs also shows the control panel. The first time Penumbra runs, it opens the panel with the shade off; nothing dims until you switch it on. Level and on/off are remembered. Launch at login is a toggle in the panel.
+The control panel opens on every launch except a launch at login, and when you click the Dock icon or open the app again. Quit with Command-Q, the panel, or the Dock menu. The first time Penumbra runs, it opens the panel with the shade off; nothing dims until you switch it on. Level and on/off are remembered. Launch at login is a toggle in the panel.
 
 ## If the screen stays dark
 
