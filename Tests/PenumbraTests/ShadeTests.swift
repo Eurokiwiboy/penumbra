@@ -19,6 +19,15 @@ final class ShadeTests: XCTestCase {
         XCTAssertFalse(b.isOn)
     }
 
+    func testMovingASliderSwitchesTheShadeOn() throws {
+        let s = Shade(defaults: freshDefaults())
+        let id = try XCTUnwrap(s.displays.first).id
+        XCTAssertFalse(s.isOn)
+        s.dim(to: 0.5, for: id)
+        XCTAssertTrue(s.isOn)
+        XCTAssertEqual(s.level(for: id), 0.5, accuracy: 1e-9)
+    }
+
     func testOldSingleLevelSeedsNewDisplays() {
         let d = freshDefaults(); d.set(0.6, forKey: "level")
         XCTAssertEqual(Shade(defaults: d).level(for: "never-seen"), 0.6, accuracy: 1e-9)

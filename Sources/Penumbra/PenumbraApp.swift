@@ -11,12 +11,13 @@ struct Controls: View {
             Toggle("Shade on", isOn: $shade.isOn)
             ForEach(shade.displays) { d in
                 Text("\(d.name): \(Int((shade.level(for: d.id) * 100).rounded())) %")
-                Slider(value: Binding(get: { shade.level(for: d.id) }, set: { shade.setLevel($0, for: d.id) }),
+                Slider(value: Binding(get: { shade.level(for: d.id) }, set: { shade.dim(to: $0, for: d.id) }),
                        in: 0...0.9, step: Shade.step).frame(width: 220)
             }
             Toggle("Launch at login", isOn: Binding(get: { login.enabled }, set: { login.set($0) }))
             if let e = login.lastError { Text(e).font(.caption).foregroundStyle(.red) }
-            Text("⌃⌥⌘ ↓ dim · ↑ brighten · S on/off · 0 off · P this panel").font(.caption).foregroundStyle(.secondary)
+            Text("Hold ⌃⌥⌘ (Control, Option, Command) and press ↓ dimmer, ↑ brighter, S on or off, 0 no dimming, P this panel.")
+                .font(.caption).foregroundStyle(.secondary).frame(width: 220, alignment: .leading).fixedSize(horizontal: false, vertical: true)
             Divider()
             Button("Quit Penumbra") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
         }
@@ -159,8 +160,9 @@ final class AppModel: NSObject, ObservableObject {
             p.hidesOnDeactivate = false  // a panel shown at launch must stay up even if macOS refuses to activate the app
             p.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1) // above the shade
             p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-            p.contentView = NSHostingView(rootView: Controls(shade: shade, login: login))
-            p.setContentSize(p.contentView!.fittingSize)
+            // A hosting controller resizes the panel when a display is plugged in or an error line appears.
+            p.contentViewController = NSHostingController(rootView: Controls(shade: shade, login: login))
+            p.layoutIfNeeded()
             p.center()
             panel = p
         }

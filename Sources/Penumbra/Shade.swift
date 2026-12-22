@@ -48,6 +48,12 @@ final class Shade: ObservableObject {
         apply()
     }
 
+    /// The panel's sliders: moving one switches the shade on, so it never looks broken while the shade is off.
+    func dim(to v: Double, for id: String) {
+        setLevel(v, for: id)
+        if !isOn { isOn = true }
+    }
+
     /// Shortcuts act on every display.
     func dimmer() { displays.forEach { setLevel(level(for: $0.id) + Self.step, for: $0.id) }; isOn = true }
     func brighter() { displays.forEach { setLevel(level(for: $0.id) - Self.step, for: $0.id) } }

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds build/Penumbra-<version>.dmg: Penumbra.app plus an Applications link, compressed, with hdiutil only.
+# Builds build/Penumbra-<version>.dmg: Penumbra.app plus an Applications link and a short read-me, compressed, with hdiutil only.
 # The app inside is ad hoc signed and not notarised. Prints the SHA-256.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -9,6 +9,7 @@ STAGE=$(mktemp -d build/dmg-stage.XXXXXX)  # a new folder each time, so nothing 
 DMG="build/Penumbra-$V.dmg"
 ditto build/Penumbra.app "$STAGE/Penumbra.app"
 ln -s /Applications "$STAGE/Applications"
+cp scripts/read-me-first.txt "$STAGE/Read me first.txt"
 hdiutil create -volname "Penumbra $V" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
 echo "Built $DMG"
 shasum -a 256 "$DMG"
