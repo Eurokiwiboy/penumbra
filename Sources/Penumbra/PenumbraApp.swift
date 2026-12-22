@@ -159,8 +159,9 @@ final class AppModel: NSObject, ObservableObject {
         p.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1) // above the shade
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         // A hosting controller resizes the panel when a display is plugged in or an error line appears.
-        p.contentViewController = NSHostingController(rootView: Controls(shade: shade, login: login))
-        p.layoutIfNeeded()
+        let controls = NSHostingController(rootView: Controls(shade: shade, login: login))
+        p.contentViewController = controls
+        p.setContentSize(controls.view.fittingSize)  // now, not at the next layout: center() needs the real size
         p.center()
         return p
     }
