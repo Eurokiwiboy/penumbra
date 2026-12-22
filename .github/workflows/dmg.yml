@@ -6,7 +6,9 @@ on:
   push:
     paths: [Sources/**, Tests/**, Package.swift, assets/**, scripts/**, .github/workflows/dmg.yml]
 permissions: { contents: read }
-concurrency: { group: dmg-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: dmg-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: macos-26
