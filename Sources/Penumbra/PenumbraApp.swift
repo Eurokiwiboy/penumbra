@@ -150,21 +150,25 @@ final class AppModel: NSObject, ObservableObject {
         }
     }
 
+    static func makePanel(shade: Shade, login: LoginItem) -> NSPanel {
+        let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 260, height: 220),
+                        styleMask: [.titled, .closable, .utilityWindow], backing: .buffered, defer: false)
+        p.title = "Penumbra"
+        p.isReleasedWhenClosed = false
+        p.hidesOnDeactivate = false  // a panel shown at launch must stay up even if macOS refuses to activate the app
+        p.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1) // above the shade
+        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        // A hosting controller resizes the panel when a display is plugged in or an error line appears.
+        p.contentViewController = NSHostingController(rootView: Controls(shade: shade, login: login))
+        p.layoutIfNeeded()
+        p.center()
+        return p
+    }
+
     /// The control panel: shown at launch (not at login), from the Dock icon, ⌃⌥⌘P, and when the menu bar icon is hidden.
     func showPanel() {
         if panel == nil {
-            let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 260, height: 220),
-                            styleMask: [.titled, .closable, .utilityWindow], backing: .buffered, defer: false)
-            p.title = "Penumbra"
-            p.isReleasedWhenClosed = false
-            p.hidesOnDeactivate = false  // a panel shown at launch must stay up even if macOS refuses to activate the app
-            p.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1) // above the shade
-            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-            // A hosting controller resizes the panel when a display is plugged in or an error line appears.
-            p.contentViewController = NSHostingController(rootView: Controls(shade: shade, login: login))
-            p.layoutIfNeeded()
-            p.center()
-            panel = p
+            panel = Self.makePanel(shade: shade, login: login)
         }
         panel?.orderFrontRegardless()
         NSApp.activate(ignoringOtherApps: true)
