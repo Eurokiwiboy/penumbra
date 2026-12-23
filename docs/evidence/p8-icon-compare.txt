@@ -1,0 +1,4 @@
+Rendered by build/tools/iconthumb (NSWorkspace icon, Icon Services), 256 px, compared with assets/brand/icon_256.png
+mean absolute difference per channel (0-255):
+  build/Penumbra.app      0.00
+  control, TextEdit.app   91.92

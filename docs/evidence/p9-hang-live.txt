@@ -1,0 +1,10 @@
+hang run 1: pid 23342 gone after 9 s, exit status 1, windows left: 0
+Penumbra watchdog: main thread did not answer for 5 s, exiting
+hang run 2: pid 23664 gone after 9 s, exit status 1, windows left: 0
+Penumbra watchdog: main thread did not answer for 5 s, exiting
+hang run 3: pid 23724 gone after 9 s, exit status 1, windows left: 0
+Penumbra watchdog: main thread did not answer for 5 s, exiting
+normal launch: pid 23794 running=yes windows: 2
+settings unchanged
+60 s idle with watchdog, shade off: cpu time   0:00.17 ->   0:00.97, still running: yes
+same 60 s, side by side: new build with watchdog   0:00.34 ->   0:00.71; installed build without watchdog (pid 90458)   5:19.62 ->   5:20.20

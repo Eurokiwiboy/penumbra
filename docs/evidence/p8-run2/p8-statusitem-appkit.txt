@@ -1,0 +1,120 @@
+launch 1
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2090, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 2
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+launch 3
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2096, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 4
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+launch 5
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2096, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 6
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2096, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 7
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2096, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 8
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+launch 9
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+launch 10
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+launch 11
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+launch 12
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2096, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 13
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2096, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 14
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2096, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 15
+Penumbra statusitem variant=appkit windows=6
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, 0}, {34, 0}} isVisible=1 occlusionVisible=0 screen=Built-in Retina Display
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-1226, 2130}, {40, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{0, -39}, {40, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=appkit class=NSStatusBarWindow frame={{-2056, 2130}, {40, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG

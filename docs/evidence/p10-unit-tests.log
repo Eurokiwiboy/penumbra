@@ -1,0 +1,50 @@
+Building for debugging...
+[1 / 11]
+[3 / 13] Penumbra
+[7 / 17] Penumbra-product
+[12 / 23] Penumbra
+[16 / 25] Penumbra-product
+[19 / 20] PenumbraTests-product
+Build complete! (2.21 secs)
+Test Suite 'All tests' started at 2026-12-21 12:48:00.545.
+Test Suite 'PenumbraTests.xctest' started at 2026-12-21 12:48:00.546.
+Test Suite 'ClampTests' started at 2026-12-21 12:48:00.546.
+Test Case '-[PenumbraTests.ClampTests testClampSnapsToFivePercentWithinRange]' started.
+Test Case '-[PenumbraTests.ClampTests testClampSnapsToFivePercentWithinRange]' passed (0.001 seconds).
+Test Suite 'ClampTests' passed at 2026-12-21 12:48:00.547.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'FirstRunTests' started at 2026-12-21 12:48:00.547.
+Test Case '-[PenumbraTests.FirstRunTests testExistingSettingsAreNotAFirstRun]' started.
+Test Case '-[PenumbraTests.FirstRunTests testExistingSettingsAreNotAFirstRun]' passed (0.145 seconds).
+Test Case '-[PenumbraTests.FirstRunTests testFirstRunStartsOffAndEndsWhenSwitchedOn]' started.
+Test Case '-[PenumbraTests.FirstRunTests testFirstRunStartsOffAndEndsWhenSwitchedOn]' passed (0.022 seconds).
+Test Suite 'FirstRunTests' passed at 2026-12-21 12:48:00.715.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.167 (0.168) seconds
+Test Suite 'MenuBarCheckTests' started at 2026-12-21 12:48:00.715.
+Test Case '-[PenumbraTests.MenuBarCheckTests testCoveredOrNoWindowDoesNotCount]' started.
+Test Case '-[PenumbraTests.MenuBarCheckTests testCoveredOrNoWindowDoesNotCount]' passed (0.000 seconds).
+Test Case '-[PenumbraTests.MenuBarCheckTests testItemInAMenuBarCounts]' started.
+Test Case '-[PenumbraTests.MenuBarCheckTests testItemInAMenuBarCounts]' passed (0.000 seconds).
+Test Case '-[PenumbraTests.MenuBarCheckTests testParkedBelowTheScreenDoesNotCount]' started.
+Test Case '-[PenumbraTests.MenuBarCheckTests testParkedBelowTheScreenDoesNotCount]' passed (0.000 seconds).
+Test Suite 'MenuBarCheckTests' passed at 2026-12-21 12:48:00.715.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ShadeTests' started at 2026-12-21 12:48:00.715.
+Test Case '-[PenumbraTests.ShadeTests testEachDisplayKeepsItsOwnLevelAcrossARelaunch]' started.
+Test Case '-[PenumbraTests.ShadeTests testEachDisplayKeepsItsOwnLevelAcrossARelaunch]' passed (0.010 seconds).
+Test Case '-[PenumbraTests.ShadeTests testOldSingleLevelSeedsNewDisplays]' started.
+Test Case '-[PenumbraTests.ShadeTests testOldSingleLevelSeedsNewDisplays]' passed (0.008 seconds).
+Test Case '-[PenumbraTests.ShadeTests testScreenChangeNotificationRebuildsWithinTwoSeconds]' started.
+Test Case '-[PenumbraTests.ShadeTests testScreenChangeNotificationRebuildsWithinTwoSeconds]' passed (0.173 seconds).
+Test Case '-[PenumbraTests.ShadeTests testShortcutActionsStepAndClampEveryDisplay]' started.
+Test Case '-[PenumbraTests.ShadeTests testShortcutActionsStepAndClampEveryDisplay]' passed (0.018 seconds).
+Test Suite 'ShadeTests' passed at 2026-12-21 12:48:00.925.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.209 (0.209) seconds
+Test Suite 'PenumbraTests.xctest' passed at 2026-12-21 12:48:00.925.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.378 (0.379) seconds
+Test Suite 'All tests' passed at 2026-12-21 12:48:00.925.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.378 (0.380) seconds
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

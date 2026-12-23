@@ -172,3 +172,114 @@ What I read on the Mac afterwards (20 Dec, about 18:56): the last boot was 19 De
 | AC9 | Screenshots undimmed or accepted | PASS | Elliott confirmed Cmd-Shift-3 is not dimmed (G2) |
 | AC10 | No network connections | PASS | `evidence/p5-ac10-network.txt` |
 | AC11 | Clean-room log kept, no other app's code, name or images | PASS | `evidence/p5-ac11-cleanroom.txt` |
+
+## P8 (20 Dec 2026): brand icon, menu bar glyph, menu bar visibility
+
+Named P8 because P7 above already holds Elliott's manual checks.
+
+### App icon: PASS
+
+`scripts/build.sh` builds `AppIcon.iconset` from `assets/brand/icon_*.png` (16 to 512 and each @2x, 10 files), runs `iconutil`, puts `AppIcon.icns` in `Contents/Resources` and `scripts/Info.plist` sets `CFBundleIconFile`. This runs on every build.
+
+`qlmanage -t -s 256` hung with no output twice (killed after 120 s and 25 s), so the thumbnail comes from `scripts/iconthumb.swift`, which renders the icon Icon Services gives Finder (`NSWorkspace.icon(forFile:)`).
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Built app's icon vs `assets/brand/icon_256.png`, mean absolute difference per channel | 0.00 of 255 (TextEdit as control: 91.92) | `evidence/p8-icon-thumb.png`, `evidence/p8-icon-compare.txt` |
+
+### Menu bar glyph: built, not seen by eye
+
+`menuBarImage()` loads `glyph_36.png` and `glyph_72.png` from the bundle as one 18 pt template image (`isTemplate = true`), and falls back to the SF Symbol `circle.lefthalf.filled` when the files are missing (as under `swift test`).
+
+### Menu bar visibility: AppKit NSStatusItem kept
+
+Two variants behind one code path, chosen by `PENUMBRA_STATUS_ITEM`: SwiftUI `MenuBarExtra` and an AppKit `NSStatusItem` (fixed length 24, `autosaveName`, popover with the same controls). `scripts/statusitem_trial.sh` launches `build/Penumbra.app` 15 times per variant with a 1 s gap, the shade held off through the argument domain (`-isOn '<false/>'`, nothing written). With `PENUMBRA_TRACE` the app logs, 2 s after launch, every `NSStatusBarWindow` it owns: frame, `isVisible`, `occlusionState` and screen. "Visible" below means at least one such window inside that display's menu bar with `occlusionState` containing `.visible`. `scripts/statusitem_summary.py` counts it.
+
+| Run | Variant | Traced | Visible on SAMSUNG (external) | Visible on built-in |
+| --- | --- | --- | --- | --- |
+| 1 | MenuBarExtra | 14 of 15 | 14 of 15 | 0 of 15 |
+| 1 | NSStatusItem | 15 of 15 | 15 of 15 | 0 of 15 |
+| 2 | MenuBarExtra | 15 of 15 | 15 of 15 | 0 of 15 |
+| 2 | NSStatusItem | 15 of 15 | 15 of 15 | 0 of 15 |
+
+Run 1 overlapped `swift test`; its one MenuBarExtra miss logged nothing within 2.6 s, so it was a slow launch, not proof of a hidden item. Run 2 had nothing else running. Raw logs: `evidence/p8-statusitem-*.txt`, `evidence/p8-run2/`, summary `evidence/p8-statusitem-summary.txt`.
+
+Correction (21 Dec, after a red team): every "visible" figure in this section is the app's own report about its windows (`isVisible` and `occlusionState`). No person saw the item and no picture was taken, so none of it proves the item could be seen. The window-server probe cannot see the system's own menu bar items either (`evidence/p9-redteam-log.txt`, T1), so finding no Penumbra window there proves nothing. `screencapture` fails on this Mac without Screen Recording permission. The logged x of -1225 is 1225 pt from the Samsung's right edge; why the item sat there is not explained.
+
+Findings (self-reported):
+- On the external display both variants were shown every time in run 2. The NSStatusItem sat at the same x (-1225) in all 30 launches; MenuBarExtra's copies moved between launches. NSStatusItem is now the default (30 of 30); `PENUMBRA_STATUS_ITEM=menubarextra` brings back the old one.
+- On the built-in display neither variant was ever shown: its copy is parked at y = -39, below the screen. This matches the macOS behaviour of hiding items that do not fit beside the notch. It is not something either variant fixes; the fixes are fewer menu bar items, or the panel (⌃⌥⌘P, or opening the app again).
+- The window server's own list (`scripts/windows.swift`) shows no status bar window owned by Penumbra on this macOS (27.3), so the outside check I planned gave nothing. The figures rest on the app's own AppKit view, not a screenshot.
+
+Not tested: clicking the item (no click tests run), so the NSStatusItem popover is untested.
+
+### Checks after P8
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Unit tests | PASS, 5 of 5 | `evidence/p8-unit-tests.log` |
+| Elliott's settings | Exported before. The trials added one key (`NSStatusItem VisibleCC Item-0`); I deleted it, and the domain then matched the backup line for line as XML. Penumbra left not running | `build/settings-backup-p8.plist` |
+| Installed app | Not touched. Everything ran from `build/` | |
+
+## P9 (21 Dec 2026): fixes from the red team
+
+Red team: `docs/REDTEAM-P8.md` and the read-only checks T1 to T7 (`evidence/p9-redteam-log.txt`). Everything ran from `build/`; `/Applications/Penumbra.app` was not changed in P9. Before each test that could touch the settings I exported them and afterwards compared them, as XML, with the export: identical every time.
+
+### Fix 1, first run and hidden icon (commit 69f57bd): PASS
+
+- First run (no `firstRunDone`, no saved `isOn`): shade off, panel open, until the user switches the shade on. Users with saved settings see no change.
+- From 1 s to 8 s after launch the app looks for a status bar window inside a screen's menu bar strip (top 50 pt). If none appears, it opens the panel once. The 8 s window is longer than the 2 s asked for, because P8 showed a slow launch can look like a hidden item.
+- Bug found while testing: the panel never appeared when opened at launch. It was ordered in but not drawn, because an `NSPanel` hides when its app is not active and macOS did not activate the app. Fixed with `hidesOnDeactivate = false`.
+
+| Test | Result | Evidence |
+| --- | --- | --- |
+| Unit tests: first run starts off, ends when switched on; saved settings are not a first run; menu bar strip check (in the strip, parked at y = -39, on screen but not in the strip, covered, no window) | PASS, 10 of 10 tests in the suite | `evidence/p9-unit-tests.log` |
+| Live, existing user (only `firstRunDone` removed) | PASS: no first-run panel; overlays follow the saved `isOn` (off at the time, so alpha 0) | `evidence/p9-firstrun-live.txt` |
+| Live, new user (`firstRunDone` and `isOn` removed) | PASS: panel on screen (layer 1001, onscreen 1), both overlays alpha 0 | same |
+| Live, menu bar item found | PASS: "on screen after 2 s", no panel | `evidence/p9-menubar-fallback-live.txt` |
+| Live, item forced hidden (`PENUMBRA_ASSUME_HIDDEN=1`) | PASS with a caveat: panel opened at 8 s. In one of three runs it faded out about 3 s later, cause not found (a person closing it is possible, not checked) | same |
+
+### Fix 2, hang watchdog (commit baaacbd): PASS
+
+A background thread posts a ping to the main queue every 0.5 s. No answer within 5 s: one log line, then `_exit(1)`. It pings instead of reading a main-thread timer, as the brief asked, because App Nap can delay timers and DispatchTime does not count system sleep.
+
+| Test | Result | Evidence |
+| --- | --- | --- |
+| `PENUMBRA_TEST_HANG=1` (main thread blocked 3 s after launch), 3 runs | PASS: 3 of 3 gone after 9 s, exit status 1, 0 windows left | `evidence/p9-hang-live.txt` |
+| Normal launch afterwards | PASS: running at 7 s, 2 overlay windows | same |
+| 60 s idle, no false exit | PASS: still running | same |
+| CPU, same 60 s side by side | New build 0.37 s CPU; installed build without the watchdog 0.58 s. No sign of extra cost; one minute only | same |
+
+Not fixable inside the app: a process stopped as a whole (SIGSTOP, a debugger). In T5 the overlays stayed while it was stopped. The README now says to run `killall -9 Penumbra` or use Activity Monitor.
+
+### Fix 3, claims (this commit)
+
+README: tested on one Mac only (MacBook Pro M3 Max, macOS 27.3; M5 and other Macs untested), the first-run behaviour, the panel fallback, the notch and full menu bar note, the hang limit. It already said "written from observed behaviour only"; no "reverse engineered" wording was found. P8 above has a correction note.
+
+### AppKit status item trial, re-run once (self-reported)
+
+| Variant | Traced | Visible on SAMSUNG | Visible on built-in |
+| --- | --- | --- | --- |
+| NSStatusItem | 15 of 15 | 6 of 15 | 0 of 15 |
+
+Worse than P8's 15 of 15. Differences from P8: the installed Penumbra was running alongside (its own item takes a menu bar slot), and the item now sat at x -2096 or -2056 on the Samsung and 1275 on the built-in display, not -1225. Each launch was checked once, at 2.6 s. These are the app's own reports, so they say nothing about what a person sees; the Fix 1 panel covers the hidden case. Raw: `evidence/p9-trial/`.
+
+## P10 (21 Dec 2026): a normal Mac app, a DMG, installed from the DMG
+
+Commits: 3cd8154 (Dock app, panel on launch, 0.2.0), e162291 (`scripts/make_dmg.sh`), and this one (tests and docs).
+
+- `LSUIElement` is now false: Penumbra has a Dock icon and is in Command-Tab. The menu bar icon stays.
+- The panel opens on every launch except a login item launch (`keyAELaunchedAsLogInItem` in the open event). Not tested at a real login.
+- I paused at 12:47 because OBS and a game were open and the tests open the panel; I went on after Elliott's "Go".
+
+| Test | Result | Evidence |
+| --- | --- | --- |
+| Unit tests | PASS, 10 of 10 | `evidence/p10-unit-tests.log` |
+| 10 launches through LaunchServices (`open -n`), 1 s gap, shade held off | PASS, 10 of 10: activation policy regular (Dock app), panel on screen, overlays alpha 0, no crash report. App's own and window-server reports, not seen by eye | `evidence/p10-launches.txt` |
+| Hang (`PENUMBRA_TEST_HANG=1`), 3 runs | PASS: 3 of 3 gone after 9 s, no windows left; normal launch runs | `evidence/p10-hang-live.txt` |
+| DMG | PASS: `hdiutil verify` VALID; mounted read-only it holds Penumbra.app and an Applications link; app code hash 1f9bbea4... equals `build/Penumbra.app`. SHA-256 4f3eff08ac67baea3d426b2d5d8d7849254fc2771764ef28d2b636e4ce5e00b2 | `evidence/p10-dmg.txt` |
+| Install from the mounted DMG | PASS: old copy moved to `build/backup-20261221-125711-p10/`; installed copy verifies, same code hash, version 0.2.0; opened as pid 56549, regular policy, panel on screen, overlays alpha 0 | `evidence/p10-install.txt` |
+| Network, 3 samples 5 s apart | PASS: 0 sockets each | same |
+| Elliott's settings | Unchanged (XML diff against the export), shade off at 5 % | same |
+
+Not done: notarisation (needs the paid Apple Developer Program), a real login launch, a person looking at the Dock and menu bar.

@@ -1,0 +1,1 @@
+docs/evidence/p9-trial/p8-statusitem-appkit.txt: launches 15, traced 15, visible on external 6, visible on built-in 0

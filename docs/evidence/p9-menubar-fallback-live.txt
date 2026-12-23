@@ -1,0 +1,12 @@
+== case shown
+Penumbra menu bar item on screen after 2 s: no panel
+(no panel window)
+== case hidden
+Penumbra menu bar item not on screen after 8 s: panel shown
+Penumbra panel frame={{-2064, 1413}, {288, 245}} visible=true onActiveSpace=true occlusionVisible=true screen=SAMSUNG
+layer=1001 onscreen=0 alpha=1 bounds=-2064,-329 288x245
+
+Note: in the hidden case above the panel was on screen at 9 to 11 s, then faded out at about 12 s and was
+off screen at 13 s (separate sampling run, same build). A third run, traced, kept the panel on screen at 14 s;
+its only events were the app becoming active then resigning active. I could not tell what closed the panel in
+the second run; a person closing it is one possible cause, not checked.

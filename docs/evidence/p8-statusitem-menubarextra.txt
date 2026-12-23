@@ -1,0 +1,99 @@
+launch 1
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2090, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 2
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2090, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 3
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2090, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 4
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+launch 5
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+launch 6
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2090, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 7
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2090, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 8
+launch 9
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2090, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 10
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+launch 11
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2090, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 12
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2090, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 13
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2090, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+launch 14
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+launch 15
+Penumbra statusitem variant=menubarextra windows=5
+Penumbra statusitem variant=menubarextra frame={{-1119, 2130}, {34, 30}} isVisible=1 occlusionVisible=1 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{0, -39}, {34, 39}} isVisible=1 occlusionVisible=0 screen=nil
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG
+Penumbra statusitem variant=menubarextra frame={{-2056, 2130}, {34, 30}} isVisible=1 occlusionVisible=0 screen=SAMSUNG

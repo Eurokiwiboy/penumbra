@@ -1,0 +1,8 @@
+hang run 1: pid 55642 gone after 9 s, exit status 1, windows left: 0
+Penumbra watchdog: main thread did not answer for 5 s, exiting
+hang run 2: pid 55907 gone after 9 s, exit status 1, windows left: 0
+Penumbra watchdog: main thread did not answer for 5 s, exiting
+hang run 3: pid 55955 gone after 9 s, exit status 1, windows left: 0
+Penumbra watchdog: main thread did not answer for 5 s, exiting
+normal launch: pid 56053 running=yes windows: 11
+settings unchanged

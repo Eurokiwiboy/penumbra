@@ -10,7 +10,11 @@ final class Shade: ObservableObject {
     private let defaults: UserDefaults
     /// Level per display, keyed by the display's UUID so it survives replugging and reboots.
     @Published private(set) var levels: [String: Double]
-    @Published var isOn: Bool { didSet { defaults.set(isOn, forKey: "isOn"); apply() } }
+    @Published var isOn: Bool {
+        didSet { defaults.set(isOn, forKey: "isOn"); if isOn { defaults.set(true, forKey: "firstRunDone") }; apply() }
+    }
+    /// First run: no `firstRunDone` and no saved on/off. Users with saved settings never count as first run.
+    let isFirstRun: Bool
     @Published private(set) var displays: [Display] = []
     private(set) var rebuildCount = 0
     private(set) var lastRebuild = Date.distantPast
@@ -21,7 +25,8 @@ final class Shade: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         levels = (defaults.dictionary(forKey: "levels") as? [String: Double]) ?? [:]
-        isOn = defaults.object(forKey: "isOn") as? Bool ?? true
+        isFirstRun = defaults.object(forKey: "firstRunDone") == nil && defaults.object(forKey: "isOn") == nil
+        isOn = defaults.object(forKey: "isOn") as? Bool ?? false  // first run starts off until the user switches it on
         rebuild()
         let rebuildOnMain: @Sendable (Notification) -> Void = { [weak self] _ in
             Task { @MainActor in self?.rebuild() }
@@ -41,6 +46,12 @@ final class Shade: ObservableObject {
         levels[id] = Self.clamp(v)
         defaults.set(levels, forKey: "levels")
         apply()
+    }
+
+    /// The panel's sliders: moving one switches the shade on, so it never looks broken while the shade is off.
+    func dim(to v: Double, for id: String) {
+        setLevel(v, for: id)
+        if !isOn { isOn = true }
     }
 
     /// Shortcuts act on every display.

@@ -1,0 +1,16 @@
+DMG sha256: 4f3eff08ac67baea3d426b2d5d8d7849254fc2771764ef28d2b636e4ce5e00b2
+no Penumbra running
+old copy moved to build/backup-20261221-125711-p10/Penumbra.app
+installed from mounted DMG
+/Applications/Penumbra.app: valid on disk
+/Applications/Penumbra.app: satisfies its Designated Requirement
+cdhash: CDHash=1f9bbea44aecfc737345d263e1591b638a75bb4b
+0.2.0
+pid=56549 policy=0 (0 = regular, in the Dock)
+layer=1001 onscreen=1 alpha=1 bounds=884,301 288x245
+layer=1000 onscreen=1 alpha=0 bounds=-3840,-831 3840x2160
+layer=1000 onscreen=1 alpha=0 bounds=0,0 2056x1329
+network sample 1: 0 sockets
+network sample 2: 0 sockets
+network sample 3: 0 sockets
+settings unchanged, isOn=0
