@@ -18,6 +18,7 @@ iconutil -c icns "$SET" -o "$APP/Contents/Resources/AppIcon.icns"
 install -m 644 assets/brand/glyph_36.png assets/brand/glyph_72.png "$APP/Contents/Resources/"
 cp -f "$(swift build -c release "${ARCHS[@]}" --show-bin-path)/Penumbra" "$APP/Contents/MacOS/Penumbra"
 cp -f scripts/Info.plist "$APP/Contents/Info.plist"
+strip -S "$APP/Contents/MacOS/Penumbra" 2>/dev/null  # drop debug symbols: they hold the build folder path (the user name)
 codesign --force --sign - "$APP"
 codesign --verify --verbose "$APP"
 echo "Built $APP"
