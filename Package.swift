@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "Penumbra",
+    name: "Lampdown",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "Penumbra", path: "Sources/Penumbra"),
-        .testTarget(name: "PenumbraTests", dependencies: ["Penumbra"], path: "Tests/PenumbraTests")
+        .executableTarget(name: "Lampdown", path: "Sources/Lampdown"),
+        .testTarget(name: "LampdownTests", dependencies: ["Lampdown"], path: "Tests/LampdownTests")
     ]
 )

@@ -1,11 +1,11 @@
 import XCTest
 import AppKit
 import SwiftUI
-@testable import Penumbra
+@testable import Lampdown
 
 @MainActor
 final class ShadeTests: XCTestCase {
-    private func freshDefaults() -> UserDefaults { UserDefaults(suiteName: "penumbra.tests.\(UUID())")! }
+    private func freshDefaults() -> UserDefaults { UserDefaults(suiteName: "lampdown.tests.\(UUID())")! }
 
     func testEachDisplayKeepsItsOwnLevelAcrossARelaunch() throws {
         let d = freshDefaults()
@@ -30,9 +30,9 @@ final class ShadeTests: XCTestCase {
     }
 
     func testPanelIsLargeEnoughForItsControls() throws {
-        let panel = AppModel.makePanel(shade: Shade(defaults: freshDefaults()), login: LoginItem())
+        let panel = AppModel.makePanel(Controls(shade: Shade(defaults: freshDefaults())))
         let view = try XCTUnwrap(panel.contentView)
-        let needed = NSHostingView(rootView: Controls(shade: Shade(defaults: freshDefaults()), login: LoginItem())).fittingSize
+        let needed = NSHostingView(rootView: Controls(shade: Shade(defaults: freshDefaults()))).fittingSize
         print("panel content \(view.frame.size), controls need \(needed)")
         XCTAssertGreaterThan(needed.height, 150)
         XCTAssertGreaterThanOrEqual(view.frame.height + 0.5, needed.height, "the panel cuts off its controls")

@@ -17,6 +17,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift test
       - run: ./scripts/make_dmg.sh
+      - run: HOOKS=1 ./scripts/build.sh && ditto -c -k --keepParent build/hooks/Lampdown.app build/hooks.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: hooks, path: build/hooks.zip, if-no-files-found: error, retention-days: 3 }
       - uses: actions/upload-artifact@v4
         with: { name: dmg, path: build/*.dmg, if-no-files-found: error }
   smoke:
@@ -30,7 +33,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: dmg, path: dmg }
-      - run: ./scripts/smoke.sh dmg/*.dmg out
+      - uses: actions/download-artifact@v4
+        with: { name: hooks, path: hooks }
+      - run: ./scripts/smoke.sh dmg/*.dmg out hooks/hooks.zip
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "smoke-${{ matrix.os }}", path: out }

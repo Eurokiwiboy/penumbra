@@ -1,13 +1,13 @@
-PENUMBRA
+LAMPDOWN
 Dims your Mac screen below its lowest brightness. Free.
 
 INSTALL
-1. Drag Penumbra onto the Applications folder in this window.
-2. Eject this disk image, then open Penumbra from Applications.
+1. Drag Lampdown onto the Applications folder in this window.
+2. Eject this disk image, then open Lampdown from Applications.
 3. The first time, macOS will block it. That is expected, because the app is
    not registered with Apple. Close the message (do not move it to the Bin).
 4. Open System Settings, then Privacy & Security. Scroll down to Security and
-   click Open Anyway next to Penumbra. Enter your Mac password when asked.
+   click Open Anyway next to Lampdown. Enter your Mac password when asked.
    The button only stays there for about an hour after step 3.
 You only do this once. Only do it if you trust the person who sent you this.
 
@@ -19,15 +19,20 @@ Hold Control, Option and Command, then press:
    S            on or off
    0            no dimming
    P            show the panel
+The gear opens Settings, where you can set times for the dimming.
 Lost the panel? Click the Dock icon.
 
 IF THE SCREEN IS TOO DARK
-Press Control, Option, Command and 0. Quitting Penumbra also clears it.
+Press Control, Option, Command and 0. Quitting Lampdown also clears it.
 
 REMOVE
-Switch off Launch at login in the panel, quit, then drag Penumbra to the Bin.
+Switch off Open at login in Settings, quit, then drag Lampdown to the Bin.
+
+UPGRADING FROM PENUMBRA
+Lampdown is the new name. Quit Penumbra and drag it to the Bin first.
+Your dimming levels carry over.
 
 GOOD TO KNOW
 Needs macOS 14 or later. Runs on Apple silicon and Intel Macs.
-Penumbra makes no network connections and collects nothing.
+Lampdown makes no network connections and collects nothing.
 The mouse pointer is not dimmed. Screenshots come out at normal brightness.

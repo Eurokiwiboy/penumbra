@@ -1,6 +1,6 @@
 // Click-through probe. Opens its own window, optionally goes full screen, posts a real
 // mouse click at the window centre and reports whether the window received it, plus
-// which Penumbra overlays are on screen at that moment.
+// which Lampdown overlays are on screen at that moment.
 // Usage: swift scripts/clickprobe.swift [--fullscreen] [--blocker]
 //   --blocker puts a mouse-catching window above the probe: the click must NOT arrive.
 //   It proves the probe can fail.
@@ -16,9 +16,9 @@ final class ProbeView: NSView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-func penumbraOverlays() -> [String] {
+func lampdownOverlays() -> [String] {
     let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-    return list.filter { ($0[kCGWindowOwnerName as String] as? String) == "Penumbra" && ($0[kCGWindowLayer as String] as? Int) == 1000 }
+    return list.filter { ($0[kCGWindowOwnerName as String] as? String) == "Lampdown" && ($0[kCGWindowLayer as String] as? Int) == 1000 }
         .map { "alpha=\($0[kCGWindowAlpha as String] ?? "?")" }
 }
 
@@ -56,8 +56,8 @@ DispatchQueue.main.asyncAfter(deadline: .now() + (fullscreen ? 3 : 1)) {
     }
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
         if let s = saved { CGWarpMouseCursorPosition(s) }
-        let overlays = penumbraOverlays()
-        print("fullscreen=\(fullscreen) blocker=\(blocker) probeFullScreen=\(win.styleMask.contains(.fullScreen)) clickReceived=\(view.hits > 0) scrollReceived=\(view.scrolls > 0) penumbraOverlaysOnScreen=\(overlays.count) \(overlays)")
+        let overlays = lampdownOverlays()
+        print("fullscreen=\(fullscreen) blocker=\(blocker) probeFullScreen=\(win.styleMask.contains(.fullScreen)) clickReceived=\(view.hits > 0) scrollReceived=\(view.scrolls > 0) lampdownOverlaysOnScreen=\(overlays.count) \(overlays)")
         if fullscreen { win.toggleFullScreen(nil) }
         DispatchQueue.main.asyncAfter(deadline: .now() + (fullscreen ? 1.5 : 0)) { exit(0) }
     }
