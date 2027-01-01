@@ -66,18 +66,17 @@ struct DisplayRow: View {
                 Text(percent).monospacedDigit().foregroundStyle(.secondary)
             }
             .accessibilityHidden(true)  // the slider says both
-            // No `step`: macOS would draw tick marks. The level snaps to 5 % by itself.
-            Slider(value: Binding(get: { shade.level(for: display.id) }, set: { shade.dim(to: $0, for: display.id) }),
-                   in: 0...Shade.maxLevel) { Text("Dim \(display.name)") } minimumValueLabel: {
+            HStack {
                 Image(systemName: "sun.max").foregroundStyle(.secondary).accessibilityHidden(true)
-            } maximumValueLabel: {
+                // No `step`: macOS would draw tick marks. The level snaps to 5 % by itself.
+                Slider(value: Binding(get: { shade.level(for: display.id) }, set: { shade.dim(to: $0, for: display.id) }),
+                       in: 0...Shade.maxLevel) { Text("Dim \(display.name)") }
+                    .labelsHidden()
+                    .accessibilityValue(percent)
+                    .accessibilityAdjustableAction { d in
+                        shade.dim(to: shade.level(for: display.id) + (d == .increment ? Shade.step : -Shade.step), for: display.id)
+                    }
                 Image(systemName: "moon").foregroundStyle(.secondary).accessibilityHidden(true)
-            }
-            .labelsHidden()
-            .accessibilityLabel("Dim \(display.name)")
-            .accessibilityValue(percent)
-            .accessibilityAdjustableAction { d in
-                shade.dim(to: shade.level(for: display.id) + (d == .increment ? Shade.step : -Shade.step), for: display.id)
             }
         }
         .card()

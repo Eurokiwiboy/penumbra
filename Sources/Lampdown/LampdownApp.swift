@@ -131,12 +131,12 @@ final class AppModel: NSObject, ObservableObject {
 
     static func makePanel(_ root: Controls) -> NSPanel {
         let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: Controls.width, height: 220),
-                        styleMask: [.titled, .closable, .utilityWindow], backing: .buffered, defer: false)
+                        styleMask: [.titled, .closable, .utilityWindow, .nonactivatingPanel], backing: .buffered, defer: false)
         p.title = "Lampdown"
         p.isReleasedWhenClosed = false
         p.hidesOnDeactivate = false  // a panel shown at launch must stay up even if macOS refuses to activate the app
         p.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1) // above the shade
-        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        p.collectionBehavior = Shade.everywhere
         // A hosting controller resizes the panel when a display is plugged in or an error line appears.
         let controls = NSHostingController(rootView: root)
         p.contentViewController = controls
@@ -146,7 +146,7 @@ final class AppModel: NSObject, ObservableObject {
     }
 
     /// The settings window: a normal window, so it sits under the shade like any other.
-    func showSettings() {
+    @objc func showSettings() {
         popover?.performClose(nil)
         panel?.orderOut(nil)  // it floats above everything, so it would cover the settings
         if settings == nil {
@@ -177,24 +177,25 @@ final class AppModel: NSObject, ObservableObject {
 }
 private let kVK_ANSI_0Code = 0x1D
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    @MainActor static var model: AppModel?
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        MainActor.assumeIsolated { AppDelegate.model?.didFinishLaunching() }
-    }
+    let model = AppModel()
+
+    func applicationDidFinishLaunching(_ notification: Notification) { model.didFinishLaunching() }
+
     /// Opening the app again (Finder, Spotlight, `open`) shows the panel.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        MainActor.assumeIsolated { AppDelegate.model?.showPanel() }
+        model.showPanel()
         return false
     }
 }
 
+/// Plain AppKit start-up: a SwiftUI `Settings` scene opened its own empty window at launch on macOS 27.3.
 @main
-struct LampdownApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @StateObject private var model: AppModel
+enum LampdownApp {
+    @MainActor private static var delegate: AppDelegate?  // NSApplication keeps only a weak reference
 
-    init() {
+    @MainActor static func main() {
         // Used by scripts/uninstall.sh: switch launch at login off, then exit without showing anything.
         if CommandLine.arguments.contains("--unregister-login-item") {
             try? SMAppService.mainApp.unregister()
@@ -211,18 +212,33 @@ struct LampdownApp: App {
             exit(err.isEmpty ? 0 : 1)
         }
         #endif
-        let m = AppModel()
-        _model = StateObject(wrappedValue: m)
-        AppDelegate.model = m
+        let app = NSApplication.shared
+        app.setActivationPolicy(.regular)
+        let d = AppDelegate()
+        delegate = d
+        app.delegate = d
+        app.mainMenu = makeMenu(model: d.model)
+        app.run()
     }
 
-    /// The windows are AppKit's; this scene only gives the app its menu bar, with Settings under Command-comma.
-    var body: some Scene {
-        Settings { EmptyView() }
-            .commands {
-                CommandGroup(replacing: .appSettings) {
-                    Button("Settings…") { model.showSettings() }.keyboardShortcut(",")
-                }
-            }
+    @MainActor static func makeMenu(model: AppModel) -> NSMenu {
+        let main = NSMenu()
+        func add(_ title: String, _ items: [NSMenuItem]) {
+            let menu = NSMenu(title: title)
+            items.forEach(menu.addItem)
+            let top = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            top.submenu = menu
+            main.addItem(top)
+        }
+        let settings = NSMenuItem(title: "Settings…", action: #selector(AppModel.showSettings), keyEquivalent: ",")
+        settings.target = model
+        add("Lampdown", [
+            NSMenuItem(title: "About Lampdown", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: ""),
+            .separator(), settings, .separator(),
+            NSMenuItem(title: "Hide Lampdown", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"),
+            NSMenuItem(title: "Quit Lampdown", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"),
+        ])
+        add("Window", [NSMenuItem(title: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")])
+        return main
     }
 }

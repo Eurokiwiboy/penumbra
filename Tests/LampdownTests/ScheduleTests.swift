@@ -63,6 +63,15 @@ final class ShadeScheduleTests: XCTestCase {
         XCTAssertEqual(Shade(defaults: d).schedule, Schedule())
     }
 
+    func testShadeMayEnterFullScreenSpacesAndNeverTakesClicks() throws {
+        let w = try XCTUnwrap(Shade(defaults: suite()).windows.values.first)
+        XCTAssertTrue(w.styleMask.contains(.nonactivatingPanel))
+        XCTAssertTrue(w.collectionBehavior.contains(Shade.everywhere))
+        XCTAssertTrue(w.ignoresMouseEvents)
+        XCTAssertFalse(w.hidesOnDeactivate)
+        XCTAssertEqual(w.level, .screenSaver)
+    }
+
     func testRebuildKeepsTheSameWindows() {
         let s = Shade(defaults: suite())
         let before = s.windows.mapValues(ObjectIdentifier.init)

@@ -20,6 +20,8 @@ final class Shade: ObservableObject {
     static let step = 0.05
     static let maxLevel = 0.9
     static let defaultLevel = 0.3
+    /// Every Space, including other apps' full-screen ones.
+    static let everywhere: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications, .fullScreenAuxiliary]
     static let fadeTime = 0.25
     struct Display: Identifiable, Equatable { let id: String; let name: String }
 
@@ -140,7 +142,7 @@ final class Shade: ObservableObject {
         let t = Timer(fire: next.date.addingTimeInterval(0.5), interval: 0, repeats: false) { [weak self] _ in
             Task { @MainActor in self?.followSchedule() }
         }
-        t.tolerance = 5
+        t.tolerance = 1
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }
@@ -181,14 +183,16 @@ final class Shade: ObservableObject {
     }
 
     private func makeWindow(for screen: NSScreen) -> NSWindow {
-        let w = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        // A non-activating panel: an ordinary window of an app with a Dock icon stays out of other apps' full-screen Spaces.
+        let w = NSPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        w.hidesOnDeactivate = false
         w.isOpaque = false
         w.backgroundColor = tint.color
         w.alphaValue = 0
         w.ignoresMouseEvents = true
         w.hasShadow = false
         w.isReleasedWhenClosed = false
-        w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        w.collectionBehavior = Self.everywhere.union([.stationary, .ignoresCycle])
         w.level = .screenSaver
         w.sharingType = .none
         w.setFrame(screen.frame, display: false)

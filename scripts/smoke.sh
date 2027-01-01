@@ -22,6 +22,7 @@ open "$APP"; sleep 12
 PID=$(pgrep -x Lampdown) || fail "not running after 12 s"
 echo "First run windows:"; windows | tee "$OUT/first-run.txt"
 grep -q 'layer=1001' "$OUT/first-run.txt" || fail "panel not on screen"
+if grep -q 'layer=0 ' "$OUT/first-run.txt"; then fail "an extra window opened at launch"; fi
 awk '/layer=1000 /{split($2,a,"="); if (a[2]>0) exit 1}' "$OUT/first-run.txt" || fail "screen dimmed on first run"
 screencapture -x "$OUT/first-run.png" || echo "no screenshot"
 echo "Network:"; if lsof -nP -i -a -p "$PID"; then fail "network socket open"; else echo none; fi
