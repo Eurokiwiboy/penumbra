@@ -32,7 +32,7 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .tint(.orange)
-        .frame(width: 420, height: 520)
+        .frame(width: 420, height: 560)
     }
 
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }

@@ -5,6 +5,11 @@ extension View {
     func card() -> some View {
         padding(12).background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
+
+    /// Stretches a segmented control to the panel's width, where macOS allows it (26 and later).
+    @ViewBuilder func fullWidth() -> some View {
+        if #available(macOS 26, *) { buttonSizing(.flexible) } else { self }
+    }
 }
 
 /// The controls, shown in the menu bar popover and in the panel.
@@ -28,7 +33,7 @@ struct Controls: View {
             Picker("Shade colour", selection: $shade.tint) {
                 ForEach(Tint.allCases) { Text($0.name).tag($0) }
             }
-            .pickerStyle(.segmented).labelsHidden()
+            .pickerStyle(.segmented).labelsHidden().fullWidth()
             HStack {
                 Text("⌃⌥⌘0 clears the shade").font(.caption).foregroundStyle(.secondary)
                     .accessibilityLabel("Control Option Command 0 clears the shade")
