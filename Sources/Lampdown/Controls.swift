@@ -30,7 +30,7 @@ struct Controls: View {
                     .accessibilityHint(shade.status)
             }
             ForEach(shade.displays) { DisplayRow(shade: shade, display: $0) }
-            Picker("Shade colour", selection: $shade.tint) {
+            Picker("Shade colour", selection: Binding(get: { shade.tint }, set: { shade.pick($0) })) {
                 ForEach(Tint.allCases) { Text($0.name).tag($0) }
             }
             .pickerStyle(.segmented).labelsHidden().fullWidth()

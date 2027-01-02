@@ -45,7 +45,7 @@ Control-Option-Command plus:
 | 0 | Level to 0 (panic) |
 | P | Show the control panel |
 
-The control panel opens on every launch except a launch at login, and when you click the Dock icon or open the app again. Quit with Command-Q, the panel, or the Dock menu. The first time Lampdown runs, it opens the panel with the shade off; nothing dims until you switch it on or move a slider. Level and on/off are remembered. The gear in the panel (or Command-comma) opens Settings: a daily schedule and Open at login. The shade can be Neutral, Warm or Amber; the colour tints the dimming and is not a blue light filter.
+The control panel opens on every launch except a launch at login, and when you click the Dock icon or open the app again. Quit with Command-Q, the panel, or the Dock menu. The first time Lampdown runs, it opens the panel with the shade off; nothing dims until you switch it on or move a slider. Level and on/off are remembered. The gear in the panel (or Command-comma) opens Settings: a daily schedule and Open at login. The shade can be Neutral, Warm or Amber. Picking Warm or Amber switches the shade on. The colour tints the dimming, so black areas glow faintly, most of all with Amber in dark mode. It is not a blue light filter.
 
 ## If the screen stays dark
 

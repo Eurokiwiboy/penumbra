@@ -55,7 +55,7 @@ final class ShadeScheduleTests: XCTestCase {
         let b = Shade(defaults: d)
         XCTAssertEqual(b.schedule, Schedule(enabled: true, start: 100, end: 200))
         XCTAssertEqual(b.tint, .amber)
-        XCTAssertEqual(b.windows.values.first?.backgroundColor, Tint.amber.color)
+        XCTAssertEqual(b.windows.values.first?.backgroundColor, Tint.amber.cover(at: Shade.defaultLevel).color)
     }
 
     func testDamagedScheduleTimesFallBack() {

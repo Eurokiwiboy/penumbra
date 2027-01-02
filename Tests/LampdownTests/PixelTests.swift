@@ -29,14 +29,15 @@ final class PixelTests: XCTestCase {
         let id = Shade.uuid(of: screen)
         for (level, warmGap, amberGap) in [(0.1, 6.0, 12.0), (0.3, 15, 30), (0.5, 12, 24), (0.9, 3, 6)] {
             s.dim(to: level, for: id)
-            var gap: [Tint: Double] = [:]
+            var gap: [Tint: Double] = [:], plain = 0.0
             for tint in Tint.allCases {
-                s.tint = tint  // changed while the shade is on, as in the panel
+                s.pick(tint)  // what the panel's buttons call, while the shade is on
                 RunLoop.main.run(until: Date().addingTimeInterval(1))
                 let (white, black) = try shoot()
                 print("PIXELS level \(level) \(tint.rawValue): white \(white.text) black \(black.text)")
                 gap[tint] = white.r - white.b
-                XCTAssertEqual(white.r, 255 * (1 - level), accuracy: 8, "\(tint) changes how far white is dimmed")
+                if tint == .neutral { plain = white.r }
+                XCTAssertEqual(white.r, plain, accuracy: 8, "\(tint) changes how far white is dimmed at \(level)")
             }
             XCTAssertEqual(gap[.neutral]!, 0, accuracy: 3, "neutral has a colour at \(level)")
             XCTAssertGreaterThan(gap[.warm]!, warmGap, "warm looks neutral at \(level)")

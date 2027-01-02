@@ -5,12 +5,27 @@ enum Tint: String, CaseIterable, Identifiable {
     case neutral, warm, amber
     var id: String { rawValue }
     var name: String { rawValue.capitalized }
-    var color: NSColor {
+
+    /// How much green and blue the colour takes out of white, as parts of 1. Red is left alone.
+    private var cut: (green: Double, blue: Double) {
         switch self {
-        case .neutral: .black
-        case .warm: NSColor(srgbRed: 0.10, green: 0.04, blue: 0, alpha: 1)
-        case .amber: NSColor(srgbRed: 0.20, green: 0.08, blue: 0, alpha: 1)
+        case .neutral: (0, 0)
+        case .warm: (0.07, 0.16)
+        case .amber: (0.16, 0.34)
         }
+    }
+
+    /// The window colour and opacity that dim white by `level` and tint what is left.
+    /// A window can only cover the screen, not filter it: on the screen, result = content x (1 - opacity) + colour x opacity.
+    /// So blue is dimmed by the opacity alone, and the colour puts red and green back. Black areas pick up a faint glow,
+    /// never brighter than the tint itself. The tint grows from nothing at 0 % and is stronger on a very dark screen,
+    /// where the eye sees less colour.
+    func cover(at level: Double) -> (color: NSColor, opacity: Double) {
+        let strength = min(1, level / 0.2) * (1 + 0.8 * max(0, (level - 0.5) / 0.4))
+        let green = (1 - level) * (1 - cut.green * strength), blue = (1 - level) * (1 - cut.blue * strength)
+        let opacity = 1 - blue
+        guard self != .neutral, opacity > 0 else { return (.black, level) }
+        return (NSColor(srgbRed: (1 - level - blue) / opacity, green: (green - blue) / opacity, blue: 0, alpha: 1), opacity)
     }
 }
 
@@ -32,7 +47,7 @@ final class Shade: ObservableObject {
         didSet { defaults.set(isOn, forKey: "isOn"); if isOn { defaults.set(true, forKey: "firstRunDone") }; apply(fade: true) }
     }
     @Published var tint: Tint {
-        didSet { defaults.set(tint.rawValue, forKey: "tint"); windows.values.forEach { $0.backgroundColor = tint.color } }
+        didSet { defaults.set(tint.rawValue, forKey: "tint"); apply() }
     }
     @Published var schedule: Schedule {
         didSet {
@@ -105,6 +120,15 @@ final class Shade: ObservableObject {
     /// The panel's sliders: moving one switches the shade on, so it never looks broken while the shade is off.
     func dim(to v: Double, for id: String) {
         setLevel(v, for: id)
+        if !isOn { isOn = true }
+    }
+
+    /// The panel's colour buttons. Like the sliders, picking Warm or Amber shows at once: it switches the shade on,
+    /// and takes displays that are all at 0 % to the usual level. Picking Neutral never switches anything on.
+    func pick(_ t: Tint) {
+        tint = t
+        guard t != .neutral else { return }
+        if displays.allSatisfy({ level(for: $0.id) == 0 }) { displays.forEach { setLevel(Self.defaultLevel, for: $0.id) } }
         if !isOn { isOn = true }
     }
 
@@ -187,7 +211,7 @@ final class Shade: ObservableObject {
         let w = NSPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         w.hidesOnDeactivate = false
         w.isOpaque = false
-        w.backgroundColor = tint.color
+        w.backgroundColor = .black
         w.alphaValue = 0
         w.ignoresMouseEvents = true
         w.hasShadow = false
@@ -205,7 +229,9 @@ final class Shade: ObservableObject {
         for (id, w) in windows {
             // Windows stay ordered in at alpha 0 when off: re-ordering them in took up to 105 ms.
             if !w.isVisible { w.orderFrontRegardless() }
-            let alpha = isOn ? level(for: id) : 0
+            let cover = tint.cover(at: level(for: id))
+            w.backgroundColor = cover.color
+            let alpha = isOn ? cover.opacity : 0
             // Through the animator even without a fade: a zero-length animation replaces one still running.
             NSAnimationContext.runAnimationGroup { c in c.duration = time; w.animator().alphaValue = alpha }
             if time == 0 { w.alphaValue = alpha }
