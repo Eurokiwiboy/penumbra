@@ -26,6 +26,7 @@ final class ShadeWindow: NSPanel {
     let colour = CALayer()  // multiplies the picture by the tint
     let dark = CALayer()    // the dimming
     private var change = 0
+    private var goal = ""
 
     init(screen: NSScreen) {
         // A non-activating panel: an ordinary window of an app with a Dock icon stays out of other apps' full-screen Spaces.
@@ -63,8 +64,11 @@ final class ShadeWindow: NSPanel {
     /// Goes to a level and colour over `time` seconds, or off. When off, the window leaves the screen: macOS hides the
     /// App Store's purchase button under any see-through window, even one that shows nothing.
     func show(_ on: Bool, tint: Tint, level: Double, over time: Double) {
+        let tint = on ? tint : .neutral, next = "\(on) \(tint) \(on ? level : 0)"
+        if time > 0, next == goal { return }  // on its way already: starting again would cut a slow change short
+        goal = next
         change += 1
-        let this = change, tint = on ? tint : .neutral
+        let this = change
         if on, !isVisible { orderFrontRegardless() }
         if tint != .neutral, colour.isHidden { still { grey.isHidden = false; colour.isHidden = false } }
         move(grey, "opacity", to: NSNumber(value: tint == .red ? Float(1) : 0), over: time)

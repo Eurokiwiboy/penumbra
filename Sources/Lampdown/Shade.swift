@@ -116,8 +116,9 @@ final class Shade: ObservableObject {
     }
 
     /// The panel's colour buttons. Like the sliders, picking a colour shows at once: it switches the shade on.
-    /// Picking Neutral never switches anything on.
+    /// Picking Neutral never switches anything on. A colour picked by hand in the Red hours is kept in the morning.
     func pick(_ t: Tint) {
+        if t != .red { defaults.removeObject(forKey: "eveningTint") }
         tint = t
         if t != .neutral, !isOn { isOn = true }
     }
