@@ -351,4 +351,4 @@ Commit b412d1c, build 8. 41 tests, 2 skipped per run, 0 failed. Pixels measured 
 | halfway | 178, 52, 20 |
 | Red | 178, 0, 0 |
 
-Black stayed 0, 0, 0 throughout. Installed on the MacBook Pro M3 Max, settings unchanged. Dragging and clicking the slider in the real app is not tested yet; the simulator was in use.
+Black stayed 0, 0, 0 throughout. Installed on the MacBook Pro M3 Max, settings unchanged. Click test on the same Mac (test build, its own settings, 2 Jan 2027, about 09:25 UTC): one step up gives 5 and switches the shade on; Warm, Amber, Red and Neutral give 20, 40, 60 and 0; a real mouse drag to the far right gives 60; Control-Option-Command-0 removes the shade window. All passed. Not done: setting the slider to the middle, because macOS refused the accessibility call. What VoiceOver says was not checked.
