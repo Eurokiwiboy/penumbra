@@ -101,6 +101,37 @@ final class ShadeScheduleTests: XCTestCase {
         XCTAssertTrue(s.isOn); XCTAssertEqual(s.tint, .warm)
     }
 
+    func testAColourPickedByHandInTheRedHoursIsKept() {
+        let s = Shade(defaults: redNight())
+        s.followSchedule(now: day(1, 23)); s.pick(.amber)
+        s.followSchedule(now: day(2, 8)); XCTAssertFalse(s.isOn); XCTAssertEqual(s.tint, .amber)
+    }
+
+    func testPlayingWithTheSliderInTheRedHoursKeepsTheEveningColour() {
+        let s = Shade(defaults: redNight())
+        s.followSchedule(now: day(1, 23)); s.pick(Tint(step: 50)); s.pick(.red)
+        s.followSchedule(now: day(2, 8)); XCTAssertEqual(s.tint, .warm)
+    }
+
+    func testAnInBetweenColourComesBackInTheMorning() {
+        let d = redNight(); d.set(33, forKey: "colour")
+        Shade(defaults: d).followSchedule(now: day(1, 23))
+        let again = Shade(defaults: d); XCTAssertEqual(again.tint, .red)
+        again.followSchedule(now: day(2, 8)); XCTAssertEqual(again.tint.step, 33)
+    }
+
+    func testTheMorningFadesOutSlowlyAlsoFromRed() throws {
+        try XCTSkipIf(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        let s = Shade(defaults: redNight()), w = try XCTUnwrap(s.windows.values.first)
+        s.followSchedule(now: day(1, 23).addingTimeInterval(600)); RunLoop.main.run(until: Date().addingTimeInterval(0.8))  // a late wake fades in quickly
+        s.followSchedule(now: day(2, 7))
+        let fade = try XCTUnwrap(w.dark.animation(forKey: "opacity") as? CABasicAnimation)
+        XCTAssertEqual(fade.duration, Shade.slowFade)
+        XCTAssertEqual((fade.fromValue as? NSNumber)?.doubleValue ?? 0, Shade.defaultLevel, accuracy: 0.02, "no jump at the start")
+        XCTAssertTrue(w.isVisible)
+        s.panic(); XCTAssertFalse(w.isVisible, "the way out works during a slow fade")
+    }
+
     func testSwitchingTheRedTimeOffBringsTheColourBack() {
         let s = Shade(defaults: redNight())
         s.followSchedule(now: day(1, 23)); s.schedule.lateOn = false

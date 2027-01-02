@@ -16,6 +16,7 @@ final class SnapshotTests: XCTestCase {
         XCTAssertFalse(shade.isOn)
         for (name, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
             try draw(Controls(shade: shade), look, to: dir.appendingPathComponent("panel-\(name).png"))
+            shade.tint = Tint(step: 50); try draw(Controls(shade: shade), look, to: dir.appendingPathComponent("panel-\(name)-50.png")); shade.tint = .red; try draw(Controls(shade: shade), look, to: dir.appendingPathComponent("panel-\(name)-60.png")); shade.tint = .neutral
             try draw(SettingsView(shade: shade, login: LoginItem()), look, to: dir.appendingPathComponent("settings-\(name).png"))
         }
     }

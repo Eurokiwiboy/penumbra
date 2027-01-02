@@ -5,15 +5,6 @@ extension View {
     func card() -> some View {
         padding(12).background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
-
-    /// Stretches a segmented control to the panel's width, where macOS allows it (26 and later).
-    @ViewBuilder func fullWidth() -> some View {
-        #if compiler(>=6.2)  // older Xcodes do not know buttonSizing
-        if #available(macOS 26, *) { buttonSizing(.flexible) } else { self }
-        #else
-        self
-        #endif
-    }
 }
 
 /// The controls, shown in the menu bar popover and in the panel.
@@ -34,10 +25,7 @@ struct Controls: View {
                     .accessibilityHint(shade.status)
             }
             ForEach(shade.displays) { DisplayRow(shade: shade, display: $0) }
-            Picker("Shade colour", selection: Binding(get: { shade.tint }, set: { shade.pick($0) })) {
-                ForEach(Tint.allCases) { Text($0.name).tag($0) }
-            }
-            .pickerStyle(.segmented).labelsHidden().fullWidth()
+            ColourRow(shade: shade)
             HStack {
                 Text("⌃⌥⌘0 clears the shade").font(.caption).foregroundStyle(.secondary)
                     .accessibilityLabel("Control Option Command 0 clears the shade")
@@ -84,5 +72,49 @@ struct DisplayRow: View {
             }
         }
         .card()
+    }
+}
+
+/// The colour of the shade: a slider from Neutral to Red, with the named colours under it to click.
+struct ColourRow: View {
+    @ObservedObject var shade: Shade
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Colour")
+                Spacer()
+                Text(shade.tint.name).foregroundStyle(.secondary)
+            }
+            .accessibilityHidden(true)  // the slider says both
+            Slider(value: Binding(get: { shade.tint.slider }, set: { shade.pick(Tint(slider: $0)) })) { Text("Shade colour") }
+                .labelsHidden()
+                .tint(Color(cgColor: ShadeWindow.cgColor(shade.tint)))
+                .accessibilityValue(shade.tint.name)
+                .accessibilityAdjustableAction { d in
+                    shade.pick(Tint(step: shade.tint.step + (d == .increment ? 5 : -5)))
+                }
+            GeometryReader { g in
+                ForEach(Tint.stops, id: \.name) { stop in
+                    let picked = shade.tint == stop.tint
+                    Button(stop.name) { shade.pick(stop.tint) }
+                        .buttonStyle(.plain)
+                        .font(.caption.weight(picked ? .semibold : .regular))
+                        .foregroundStyle(picked ? .primary : .secondary)
+                        .accessibilityAddTraits(picked ? .isSelected : [])
+                        .fixedSize()
+                        .frame(width: 60, height: 18, alignment: stop.tint == .neutral ? .leading : stop.tint == .red ? .trailing : .center)
+                        .contentShape(Rectangle())
+                        .position(x: Self.place(stop.tint, in: g.size.width), y: 9)
+                }
+            }
+            .frame(height: 18)
+        }
+        .card()
+    }
+
+    /// Under the knob's place on the track, which starts about 10 points in. The outer two stay inside the card.
+    static func place(_ t: Tint, in width: Double) -> Double {
+        min(max(10 + t.slider * (width - 20), 30), width - 30)
     }
 }

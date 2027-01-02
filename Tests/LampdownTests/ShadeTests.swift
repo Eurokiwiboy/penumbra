@@ -78,12 +78,30 @@ final class ShadeTests: XCTestCase {
     }
     private func settle() { RunLoop.main.run(until: Date().addingTimeInterval(Shade.fadeTime + 0.3)) }
 
-    func testEachColourStepTakesOutMoreGreenAndBlue() {
-        let steps = Tint.allCases.map(\.left)
-        for (a, b) in zip(steps, steps.dropFirst()) {
-            XCTAssertGreaterThan(a.green - b.green, 0.1); XCTAssertGreaterThan(a.blue - b.blue, 0.1)
+    func testEveryColourStepTakesOutMoreGreenAndBlue() {
+        let steps = (0...60).map { Tint(step: $0).left }
+        for (a, b) in zip(steps, steps.dropFirst()) { XCTAssertGreaterThan(a.green, b.green); XCTAssertGreaterThan(a.blue, b.blue) }
+        for s in Tint.stops { XCTAssertEqual(s.tint.left.green, s.green); XCTAssertEqual(s.tint.left.blue, s.blue); XCTAssertEqual(s.tint.name, s.name) }
+        XCTAssertEqual(Tint.red.left.green + Tint.red.left.blue, 0); XCTAssertEqual(Tint.red.grey, 1); XCTAssertEqual(Tint.amber.grey, 0)
+    }
+
+    func testTheColourSliderLandsOnNamesAndBetweenThem() {
+        XCTAssertEqual(Tint(slider: 0.98), .red); XCTAssertEqual(Tint(slider: 0.02), .neutral); XCTAssertEqual(Tint(slider: 0.35), .warm)
+        XCTAssertEqual(Tint(slider: 0.5).name, "Warm to Amber"); XCTAssertEqual(Tint(slider: 0.9).name, "Amber to Red")
+        for bad in [Double.nan, .infinity, -3] { XCTAssertEqual(Tint(slider: bad), .neutral) }
+        XCTAssertEqual(Tint(slider: 7), .red); XCTAssertEqual(Tint(step: 999), .red)
+        for n in 0...60 { XCTAssertLessThanOrEqual(abs(Tint(slider: Tint(step: n).slider).step - n), 2, "the knob stays where it was put") }
+    }
+
+    func testTheColourIsSavedAndOldOnesAreRead() {
+        let d = freshDefaults(), s = Shade(defaults: d)
+        s.pick(Tint(step: 30)); XCTAssertEqual(Shade(defaults: d).tint.step, 30)
+        for stop in Tint.stops {
+            let old = freshDefaults(); old.set(stop.name.lowercased(), forKey: "tint")
+            XCTAssertEqual(Shade(defaults: old).tint, stop.tint, "saved by 0.5")
         }
-        XCTAssertEqual(Tint.red.left.green + Tint.red.left.blue, 0)
+        let broken = freshDefaults(); broken.set("mauve", forKey: "colour"); broken.set([1], forKey: "tint")
+        XCTAssertEqual(Shade(defaults: broken).tint, .neutral)
     }
 
     func testPickingAColourShowsAtOnceAndTheWayOutClearsIt() throws {

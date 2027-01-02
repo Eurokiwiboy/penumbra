@@ -30,8 +30,12 @@ final class AppModel: NSObject, ObservableObject {
     private var traceWindows: [String: Int] = [:]
 
     override init() {
-        Migration.run(from: UserDefaults.standard.persistentDomain(forName: Migration.oldDomain), to: .standard)
-        shade = Shade()
+        if let suite = TestHooks.value("SUITE"), let d = UserDefaults(suiteName: suite) {
+            shade = Shade(defaults: d)  // a test run keeps its hands off the real settings
+        } else {
+            Migration.run(from: UserDefaults.standard.persistentDomain(forName: Migration.oldDomain), to: .standard)
+            shade = Shade()
+        }
         super.init()
         if TestHooks.trace {
             // Counts the events the app receives, by type, to find what wakes it while idle.
