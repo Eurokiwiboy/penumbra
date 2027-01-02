@@ -96,7 +96,7 @@ final class ShadeTests: XCTestCase {
     func testTheColourIsSavedAndOldOnesAreRead() {
         let d = freshDefaults(), s = Shade(defaults: d)
         s.pick(Tint(step: 30)); XCTAssertEqual(Shade(defaults: d).tint.step, 30)
-        for stop in Tint.stops {
+        for stop in Tint.stops where stop.tint != .red {
             let old = freshDefaults(); old.set(stop.name.lowercased(), forKey: "tint")
             XCTAssertEqual(Shade(defaults: old).tint, stop.tint, "saved by 0.5")
         }
@@ -137,10 +137,59 @@ final class ShadeTests: XCTestCase {
         XCTAssertEqual(Shade(defaults: d).quietApps, [:], "an emptied list stays empty")
     }
 
-    func testThePanelGoesUnderAColourButStaysReadable() {
-        XCTAssertTrue(AppModel.panelGoesUnder(isOn: true, tint: .red, levels: [0, 0.6]))
-        XCTAssertFalse(AppModel.panelGoesUnder(isOn: true, tint: .red, levels: [0, 0.75]), "too dark to find it")
-        XCTAssertFalse(AppModel.panelGoesUnder(isOn: false, tint: .red, levels: [0]))
-        XCTAssertFalse(AppModel.panelGoesUnder(isOn: true, tint: .neutral, levels: [0.3]))
+    // MARK: Ways out (Elliott got stuck in Red on 2 January 2027)
+
+    func testTheWayOutForgetsTheColour() throws {
+        let s = Shade(defaults: freshDefaults()), w = try XCTUnwrap(s.windows.values.first)
+        s.pick(.red); s.panic()
+        XCTAssertEqual(s.tint, .neutral)
+        s.dimmer(); settle()
+        XCTAssertTrue(s.isOn); XCTAssertEqual(look(w), "on dark 0.05 filter none", "dimming again must not bring Red back")
+    }
+
+    func testARestartNeverOpensPastAmber() {
+        for step in [41, 50, 60] {
+            let d = freshDefaults(); d.set(step, forKey: "colour"); d.set(true, forKey: "isOn")
+            XCTAssertEqual(Shade(defaults: d).tint, .neutral, "step \(step)")
+        }
+        let d = freshDefaults(); d.set(40, forKey: "colour"); XCTAssertEqual(Shade(defaults: d).tint, .amber, "Amber is readable, so it stays")
+    }
+
+    func testADeepColourGoesBackUnlessKept() throws {
+        let s = Shade(defaults: freshDefaults())
+        s.pick(.amber); XCTAssertNil(s.trialEnds, "Amber asks nothing"); s.pick(.neutral); s.isOn = false
+        s.pick(.red); XCTAssertEqual(try XCTUnwrap(s.trialEnds).timeIntervalSinceNow, 15, accuracy: 1)
+        s.pick(Tint(step: 50)); s.goBack()
+        XCTAssertEqual(s.tint, .neutral); XCTAssertFalse(s.isOn, "as it was before"); XCTAssertNil(s.trialEnds)
+        s.pick(.red); s.endTrial(); s.goBack(); XCTAssertEqual(s.tint, .red, "kept"); XCTAssertTrue(s.isOn)
+        s.pick(Tint(step: 55)); XCTAssertNil(s.trialEnds, "asked once, not at every move")
+        s.pick(.warm); s.pick(.red); s.toggle(); s.goBack(); XCTAssertFalse(s.isOn, "it never switches the shade on"); XCTAssertEqual(s.tint, .warm)
+        s.pick(.red); s.pick(.warm); XCTAssertNil(s.trialEnds, "moving back by hand answers it")
+    }
+
+    func testTheTrialEndsByItself() {
+        let s = Shade(defaults: freshDefaults())
+        s.pick(.red); RunLoop.main.run(until: Date().addingTimeInterval(Shade.trialTime + 0.5))
+        XCTAssertEqual(s.tint, .neutral); XCTAssertFalse(s.isOn)
+    }
+
+    func testAfterACrashTheShadeStartsOff() {
+        let d = freshDefaults(); d.set(true, forKey: "isOn"); d.set(20, forKey: "colour"); d.set(0.9, forKey: "level")
+        XCTAssertTrue(Shade(defaults: d).isOn)
+        let s = Shade(defaults: d, afterCrash: true); XCTAssertFalse(s.isOn); XCTAssertEqual(s.tint, .neutral)
+    }
+
+    func testThePanelIsAboveTheShade() throws {
+        let s = Shade(defaults: freshDefaults())
+        XCTAssertGreaterThan(AppModel.makePanel(Controls(shade: s)).level.rawValue, try XCTUnwrap(s.windows.values.first).level.rawValue)
+    }
+
+    func testADamagedLevelCannotBlackOutTheScreen() {
+        let d = freshDefaults(); d.set(["x": 1.0], forKey: "levels")
+        XCTAssertLessThanOrEqual(Shade(defaults: d).level(for: "x"), 0.9)
+    }
+
+    func testHidingAppsDoesNotHideTheShade() throws {
+        XCTAssertFalse(try XCTUnwrap(Shade(defaults: freshDefaults()).windows.values.first).canHide)
     }
 }

@@ -17,6 +17,7 @@ import ServiceManagement
 @MainActor
 final class AppModel: NSObject, ObservableObject {
     let shade: Shade
+    private let store: UserDefaults
     let login = LoginItem()
     private var hotkeys: Hotkeys?
     private var panel: NSPanel?
@@ -31,11 +32,15 @@ final class AppModel: NSObject, ObservableObject {
 
     override init() {
         if let suite = TestHooks.value("SUITE"), let d = UserDefaults(suiteName: suite) {
-            shade = Shade(defaults: d)  // a test run keeps its hands off the real settings
+            store = d  // a test run keeps its hands off the real settings
         } else {
-            Migration.run(from: UserDefaults.standard.persistentDomain(forName: Migration.oldDomain), to: .standard)
-            shade = Shade()
+            store = .standard
+            Migration.run(from: UserDefaults.standard.persistentDomain(forName: Migration.oldDomain), to: store)
         }
+        // Set while running and cleared by a normal quit, log-out or shutdown. Still set now means a crash, a Force Quit or a
+        // forced restart, and somebody may have done that to get rid of the shade.
+        shade = Shade(defaults: store, afterCrash: store.bool(forKey: "running"))
+        store.set(true, forKey: "running")
         super.init()
         if TestHooks.trace {
             // Counts the events the app receives, by type, to find what wakes it while idle.
@@ -50,6 +55,7 @@ final class AppModel: NSObject, ObservableObject {
         }
         hotkeys = Hotkeys([
             .init(keyCode: kVK_ANSI_0Code, action: { [weak self] in self?.shade.panic() }),
+            .init(keyCode: 0x52, action: { [weak self] in self?.shade.panic() }),     // 0 on a number pad
             .init(keyCode: 0x7D, action: { [weak self] in self?.shade.dimmer() }),    // down arrow
             .init(keyCode: 0x7E, action: { [weak self] in self?.shade.brighter() }),  // up arrow
             .init(keyCode: 0x01, action: { [weak self] in self?.shade.toggle() }),    // S
@@ -57,8 +63,11 @@ final class AppModel: NSObject, ObservableObject {
         ])
     }
 
+    func willTerminate() { store.set(false, forKey: "running") }
+
     func didFinishLaunching() {
         Watchdog.start()
+        if let step = TestHooks.value("COLOUR").flatMap(Int.init) { shade.pick(Tint(step: step)) }  // test hook: pick a colour
         if TestHooks.value("TEST_HANG") == "1" {  // test hook: hang the main thread 3 s after launch
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) { sleep(60) }
         }
@@ -119,6 +128,8 @@ final class AppModel: NSObject, ObservableObject {
             popover = p
         }
         popover?.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        popover?.contentViewController?.view.window?.level = Self.aboveTheShade
+        dress()
     }
 
     /// Logs where the menu bar item's window is, its frame, whether it is visible, and its screen.
@@ -132,7 +143,8 @@ final class AppModel: NSObject, ObservableObject {
     }
 
     private func controls() -> Controls {
-        Controls(shade: shade, openSettings: { [weak self] in self?.showSettings() })
+        Controls(shade: shade, openSettings: { [weak self] in self?.showSettings() },
+                 clearKeyWorks: hotkeys?.failed.contains(kVK_ANSI_0Code) != true)
     }
 
     static func makePanel(_ root: Controls) -> NSPanel {
@@ -141,7 +153,7 @@ final class AppModel: NSObject, ObservableObject {
         p.title = "Lampdown"
         p.isReleasedWhenClosed = false
         p.hidesOnDeactivate = false  // a panel shown at launch must stay up even if macOS refuses to activate the app
-        p.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1) // above the shade
+        p.level = aboveTheShade
         p.collectionBehavior = Shade.everywhere
         // A hosting controller resizes the panel when a display is plugged in or an error line appears.
         let controls = NSHostingController(rootView: root)
@@ -151,30 +163,35 @@ final class AppModel: NSObject, ObservableObject {
         return p
     }
 
-    /// The panel floats above the shade so it can always be read. With a colour on it goes under, or it would be the one
-    /// white thing on a red screen, unless the shade is so dark that it would be hard to find.
-    static func panelGoesUnder(isOn: Bool, tint: Tint, levels: [Double]) -> Bool {
-        isOn && tint != .neutral && levels.allSatisfy { $0 <= 0.6 }
+    /// Every control floats above the shade, so it can always be read and clicked, whatever the colour. Up to 0.6 the panel went
+    /// under a coloured shade, which left a person in Red looking for red controls on a red screen.
+    static let aboveTheShade = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1)
+
+    /// With a colour on, the controls are dark, so they do not glare in a dark room.
+    private func dress() {
+        let look = shade.isOn && shade.tint != .neutral ? NSAppearance(named: .darkAqua) : nil
+        for w in [panel, settings] where w?.appearance?.name != look?.name { w?.appearance = look }
+        if popover?.appearance?.name != look?.name { popover?.appearance = look }
+        // objectWillChange comes before the change, so look on the next turn of the run loop.
+        if following == nil { following = shade.objectWillChange.receive(on: RunLoop.main).sink { [weak self] in self?.dress() } }
     }
 
-    private func setPanelLevel() {
-        let under = Self.panelGoesUnder(isOn: shade.isOn, tint: shade.tint, levels: shade.displays.map { shade.level(for: $0.id) })
-        let level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + (under ? -1 : 1))
-        if let panel, panel.level != level { panel.level = level }
-    }
+    @objc func backToNormal() { shade.panic() }
 
-    /// The settings window: a normal window, so it sits under the shade like any other.
+    /// The settings window, above the shade like every other control.
     @objc func showSettings() {
         popover?.performClose(nil)
-        panel?.orderOut(nil)  // it floats above everything, so it would cover the settings
+        panel?.orderOut(nil)  // it would cover the settings
         if settings == nil {
             let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(shade: shade, login: login)))
             w.title = "Lampdown Settings"
             w.styleMask = [.titled, .closable]
             w.isReleasedWhenClosed = false
+            w.level = Self.aboveTheShade
             w.center()
             settings = w
         }
+        dress()
         login.refresh()
         settings?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -185,9 +202,7 @@ final class AppModel: NSObject, ObservableObject {
         if panel == nil {
             panel = Self.makePanel(controls())
         }
-        setPanelLevel()
-        // objectWillChange comes before the change, so look on the next turn of the run loop.
-        if following == nil { following = shade.objectWillChange.receive(on: RunLoop.main).sink { [weak self] in self?.setPanelLevel() } }
+        dress()
         panel?.orderFrontRegardless()
         NSApp.activate(ignoringOtherApps: true)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { MainActor.assumeIsolated {
@@ -203,6 +218,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
 
     func applicationDidFinishLaunching(_ notification: Notification) { model.didFinishLaunching() }
+
+    func applicationWillTerminate(_ notification: Notification) { model.willTerminate() }
+
+    /// Right-click on the Dock icon: a way out that needs no shortcut and no panel.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        menu.addItem(LampdownApp.backToNormal(model))
+        return menu
+    }
 
     /// Opening the app again (Finder, Spotlight, `open`) shows the panel.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -233,6 +257,12 @@ enum LampdownApp {
             exit(err.isEmpty ? 0 : 1)
         }
         #endif
+        // Two copies would shade twice, and quitting one would leave the other's shade. The older one stays.
+        if TestHooks.value("SUITE") == nil, let id = Bundle.main.bundleIdentifier,
+           let other = NSRunningApplication.runningApplications(withBundleIdentifier: id).first(where: { $0.processIdentifier < getpid() }) {
+            other.activate()
+            exit(0)
+        }
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
         let d = AppDelegate()
@@ -240,6 +270,12 @@ enum LampdownApp {
         app.delegate = d
         app.mainMenu = makeMenu(model: d.model)
         app.run()
+    }
+
+    @MainActor static func backToNormal(_ model: AppModel) -> NSMenuItem {
+        let item = NSMenuItem(title: "Back to Normal", action: #selector(AppModel.backToNormal), keyEquivalent: "")
+        item.target = model
+        return item
     }
 
     @MainActor static func makeMenu(model: AppModel) -> NSMenu {
@@ -255,7 +291,7 @@ enum LampdownApp {
         settings.target = model
         add("Lampdown", [
             NSMenuItem(title: "About Lampdown", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: ""),
-            .separator(), settings, .separator(),
+            .separator(), settings, .separator(), backToNormal(model), .separator(),
             NSMenuItem(title: "Hide Lampdown", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"),
             NSMenuItem(title: "Quit Lampdown", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"),
         ])

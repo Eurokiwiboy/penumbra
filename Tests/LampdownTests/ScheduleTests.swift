@@ -80,14 +80,14 @@ final class ShadeScheduleTests: XCTestCase {
         s.followSchedule(now: day(1, 22)); XCTAssertTrue(s.isOn); XCTAssertEqual(s.tint, .warm)
         s.followSchedule(now: day(1, 23)); XCTAssertTrue(s.isOn); XCTAssertEqual(s.tint, .red)
         let again = Shade(defaults: d)  // the app restarts in the night
-        XCTAssertEqual(again.tint, .red)
+        XCTAssertEqual(again.tint, .warm, "a restart is a way out of Red, also in the Red hours")
         again.followSchedule(now: day(2, 8)); XCTAssertFalse(again.isOn); XCTAssertEqual(again.tint, .warm)
     }
 
     func testLateNightRespectsAShadeSwitchedOffByHand() {
         let s = Shade(defaults: redNight())
         s.followSchedule(now: day(1, 22)); s.isOn = false
-        s.followSchedule(now: day(1, 23)); XCTAssertFalse(s.isOn, "off by hand stays off"); XCTAssertEqual(s.tint, .red)
+        s.followSchedule(now: day(1, 23)); XCTAssertFalse(s.isOn, "off by hand stays off"); XCTAssertEqual(s.tint, .warm, "nor does Red wait for the next dim")
     }
 
     func testWakingAfterTheRedTimeSwitchesOnInRed() {
@@ -116,7 +116,7 @@ final class ShadeScheduleTests: XCTestCase {
     func testAnInBetweenColourComesBackInTheMorning() {
         let d = redNight(); d.set(33, forKey: "colour")
         Shade(defaults: d).followSchedule(now: day(1, 23))
-        let again = Shade(defaults: d); XCTAssertEqual(again.tint, .red)
+        let again = Shade(defaults: d); XCTAssertEqual(again.tint.step, 33)
         again.followSchedule(now: day(2, 8)); XCTAssertEqual(again.tint.step, 33)
     }
 
@@ -132,10 +132,26 @@ final class ShadeScheduleTests: XCTestCase {
         s.panic(); XCTAssertFalse(w.isVisible, "the way out works during a slow fade")
     }
 
+    func testTheClockAnswersAnOpenQuestion() {
+        let s = Shade(defaults: redNight())
+        s.followSchedule(now: day(1, 22)); s.pick(.red)
+        s.followSchedule(now: day(1, 23)); XCTAssertNil(s.trialEnds); XCTAssertEqual(s.tint, .red, "the schedule asked for Red")
+        s.followSchedule(now: day(2, 8)); XCTAssertEqual(s.tint, .warm)
+    }
+
     func testSwitchingTheRedTimeOffBringsTheColourBack() {
         let s = Shade(defaults: redNight())
         s.followSchedule(now: day(1, 23)); s.schedule.lateOn = false
         XCTAssertEqual(s.tint, .warm)
+    }
+
+    func testEditingTheTimesAfterSwitchingOffLeavesTheScreenAlone() {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: Date()), now = c.hour! * 60 + c.minute!
+        func m(_ x: Int) -> Int { (now + x + 1440) % 1440 }
+        let s = Shade(defaults: suite())
+        s.schedule = Schedule(enabled: true, start: m(-60), end: m(120)); XCTAssertTrue(s.isOn, "a new schedule that covers this moment starts")
+        s.panic(); s.schedule.end = m(121); XCTAssertFalse(s.isOn, "the way out holds while the times are edited")
+        s.schedule.late = m(-30); s.schedule.lateOn = true; XCTAssertFalse(s.isOn); XCTAssertEqual(s.tint, .neutral)
     }
 
     func testDamagedScheduleTimesFallBack() {

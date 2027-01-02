@@ -33,7 +33,7 @@ final class PixelTests: XCTestCase {
             var last: RGB?, plain = RGB(r: 0, g: 0, b: 0)
             // The named colours at every level, and the steps halfway between them at 30 %.
             for tint in stride(from: 0, through: 60, by: level == 0.3 ? 10 : 20).map(Tint.init(step:)) {
-                s.pick(tint)  // what the panel's slider calls, while the shade is on
+                s.pick(tint); s.endTrial()  // what the panel's slider and Keep button call, while the shade is on
                 wait(0.7)
                 let seen = try shoot("level \(level) \(tint.name)")
                 let white = seen["white"]!, black = seen["black"]!
@@ -52,7 +52,7 @@ final class PixelTests: XCTestCase {
             }
         }
         // No flicker: macOS 15 needs help to keep the filters steady.
-        s.pick(.red)
+        s.pick(.red); s.endTrial()
         for i in 1...8 {
             let level = i % 2 == 0 ? 0 : 0.3
             s.setLevel(level, for: id); wait(0.4)

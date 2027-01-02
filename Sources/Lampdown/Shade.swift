@@ -39,10 +39,12 @@ final class Shade: ObservableObject {
             defaults.set(schedule.end, forKey: "scheduleEnd")
             defaults.set(schedule.lateOn, forKey: "scheduleLateOn")
             defaults.set(schedule.late, forKey: "scheduleLate")
-            // A new schedule that covers this moment switches the shade on; it never switches it off by being edited.
-            let last = schedule.boundary(.backward, of: Date())
-            if last?.to == .red { turnRed() } else { leaveRed() }
-            if let last, last.to != .off, !isOn { isOn = true }
+            // A schedule that starts to cover this moment switches the shade on. Editing one that already covered it
+            // does not, or it would undo the way out. It never switches the shade off.
+            let now = Date(), last = schedule.boundary(.backward, of: now)
+            let begins = last != nil && last?.to != .off && (oldValue.boundary(.backward, of: now)?.to ?? .off) == .off
+            if last?.to != .red { leaveRed() } else if isOn || begins { turnRed() }
+            if begins, !isOn { isOn = true }
             handled(last)
             startTimer()
         }
@@ -57,12 +59,16 @@ final class Shade: ObservableObject {
     private var observers: [NSObjectProtocol] = []
     private var timer: Timer?
 
-    init(defaults: UserDefaults = .standard) {
+    /// `afterCrash`: the last run did not end normally, for example the Mac was forced to restart. Then the shade starts off.
+    init(defaults: UserDefaults = .standard, afterCrash: Bool = false) {
         self.defaults = defaults
         levels = (defaults.dictionary(forKey: "levels") as? [String: Double]) ?? [:]
         isFirstRun = defaults.object(forKey: "firstRunDone") == nil && defaults.object(forKey: "isOn") == nil
-        isOn = defaults.object(forKey: "isOn") as? Bool ?? false  // first run starts off until the user switches it on
-        tint = Tint(saved: defaults.object(forKey: "colour")) ?? Tint(saved: defaults.object(forKey: "tint")) ?? .neutral  // "tint" up to 0.5
+        isOn = !afterCrash && defaults.object(forKey: "isOn") as? Bool ?? false  // first run starts off until the user switches it on
+        // A restart is a way out: Lampdown never opens in a colour past Amber. If the clock had made it Red, the evening's colour is back.
+        let saved = Tint(saved: defaults.object(forKey: "colour")) ?? Tint(saved: defaults.object(forKey: "tint")) ?? .neutral  // "tint" up to 0.5
+        let evening = Tint(saved: defaults.object(forKey: "eveningTint")) ?? .neutral
+        tint = afterCrash ? .neutral : !saved.isDeep ? saved : evening.isDeep ? .neutral : evening
         var s = Schedule()
         s.enabled = defaults.bool(forKey: "scheduleOn")
         s.start = Self.minute(defaults.object(forKey: "scheduleStart"), else: s.start)
@@ -100,7 +106,7 @@ final class Shade: ObservableObject {
 
     /// The level a display uses; a display seen for the first time takes the old single level, else 30 %.
     func level(for id: String) -> Double {
-        levels[id] ?? Self.clamp(defaults.object(forKey: "level") as? Double ?? Self.defaultLevel)
+        Self.clamp(levels[id] ?? defaults.object(forKey: "level") as? Double ?? Self.defaultLevel)
     }
 
     func setLevel(_ v: Double, for id: String) {
@@ -117,19 +123,58 @@ final class Shade: ObservableObject {
 
     /// The panel's colour slider and its named stops. Like the dimming sliders, picking a colour shows at once: it
     /// switches the shade on. Picking Neutral never switches anything on.
+    /// A colour past Amber goes back by itself after 15 seconds unless the person says to keep it.
     func pick(_ t: Tint) {
+        let before = (tint: tint, isOn: isOn)
         if t != tint { tint = t }
         if t != .neutral, !isOn { isOn = true }
+        if !t.isDeep { endTrial() } else if !before.tint.isDeep { startTrial(before) }
+    }
+
+    // MARK: The 15-second question
+
+    /// When the colour on trial goes back, while the question is open.
+    @Published private(set) var trialEnds: Date?
+    static let trialTime = 15.0
+    private var beforeTrial: (tint: Tint, isOn: Bool)?
+    private var trialTimer: Timer?
+
+    private func startTrial(_ before: (tint: Tint, isOn: Bool)) {
+        endTrial()
+        beforeTrial = before
+        trialEnds = Date().addingTimeInterval(Self.trialTime)
+        let t = Timer(timeInterval: Self.trialTime, repeats: false) { [weak self] _ in MainActor.assumeIsolated { self?.goBack() } }
+        RunLoop.main.add(t, forMode: .common)  // also while a slider or a menu is held
+        trialTimer = t
+    }
+
+    /// "Keep": the colour stays.
+    func endTrial() {
+        trialTimer?.invalidate(); trialTimer = nil
+        beforeTrial = nil
+        if trialEnds != nil { trialEnds = nil }
+    }
+
+    /// No answer: back to how it was. It can switch the shade off, never on.
+    func goBack() {
+        guard let before = beforeTrial else { return }
+        endTrial()
+        if !before.isOn { isOn = false }
+        tint = before.tint
     }
 
     /// Shortcuts act on every display.
     func dimmer() { displays.forEach { setLevel(level(for: $0.id) + Self.step, for: $0.id) }; if !isOn { isOn = true } }
     func brighter() { displays.forEach { setLevel(level(for: $0.id) - Self.step, for: $0.id) } }
     func toggle() { isOn.toggle() }
-    /// The way out of a screen that is too dark or too red: no fade, and nothing left over the screen.
+    /// The way out of a screen that is too dark or too red: no fade, nothing left over the screen, and no colour waiting
+    /// for the next time the shade is switched on.
     func panic() {
         pace = 0; defer { pace = nil }
+        endTrial()
+        defaults.removeObject(forKey: "eveningTint")
         isOn = false
+        tint = .neutral
         displays.forEach { setLevel(0, for: $0.id) }
     }
 
@@ -152,9 +197,9 @@ final class Shade: ObservableObject {
             case .on: leaveRed(); if !isOn { isOn = true }
             case .off: if isOn { isOn = false }; leaveRed()
             case .red:
-                turnRed()
-                // Switched off by hand this evening stays off. If the Mac slept through the start, switch on now.
+                // Switched off by hand this evening stays off, and stays plain. If the Mac slept through the start, switch on now.
                 let start = schedule.boundary(.backward, of: now, only: .on)?.date.timeIntervalSinceReferenceDate ?? 0
+                if isOn || start > done { turnRed() }
                 if start > done, !isOn { isOn = true }
             }
         }
@@ -163,8 +208,10 @@ final class Shade: ObservableObject {
 
     /// The clock turns the shade Red and keeps the evening's colour for the next day.
     private func turnRed() {
-        guard tint != .red else { return }
-        defaults.set(tint.step, forKey: "eveningTint")
+        let evening = beforeTrial?.tint ?? tint
+        endTrial()
+        guard evening != .red else { return }
+        defaults.set(evening.step, forKey: "eveningTint")
         tint = .red
     }
 
@@ -193,6 +240,7 @@ final class Shade: ObservableObject {
     /// One line for the panel, such as "On until 07:00".
     var status: String {
         if isOn, let pausedFor { return "Paused while \(pausedFor) is in front" }
+        if isOn, trialEnds != nil { return "Trying a deep colour" }
         if isOn, tint == .neutral, !displays.isEmpty, displays.allSatisfy({ level(for: $0.id) == 0 }) { return "On at 0 %, so nothing shows" }
         let state = isOn ? "On" : "Off"
         guard schedule.isUsable else { return state }
