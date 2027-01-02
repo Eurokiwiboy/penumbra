@@ -334,3 +334,21 @@ Found on the way: on macOS 15 a still window with filters shows solid colour aft
 MacBook Pro M3 Max, macOS 27.3, e8b235e, WindowServer processor time over 10 s per state (one run, other work on the Mac not controlled): no Lampdown 38.2 %, off 30.2 %, Neutral 31.4 % and 33.3 %, Red 29.4 % and 30.6 %. Red costs no more than Neutral. Graphics load and battery were not measured.
 
 Installed on the same Mac from 9fb66e2 (build 7): settings carried over unchanged, no shade window while off, `kill -9` in Red clears the screen, the watchdog ends a frozen app in Red. Red by eye on the built-in screen: waiting for Elliott.
+
+Clean Macs, 9fb66e2: all jobs passed on macOS 15 (Apple silicon, Intel) and 26; pixels also on macOS 15 and 27.
+
+## 0.6.0, one colour slider (2 Jan 2027)
+
+Commit b412d1c, build 8. 41 tests, 2 skipped per run, 0 failed. Pixels measured on clean macOS 15 and 27 Macs, `smoke.sh` on macOS 15 (Apple silicon, Intel) and 26, all passed. White areas at 30 %, in the screen's own numbers:
+
+| Colour | White |
+| --- | --- |
+| Neutral | 178, 178, 178 |
+| halfway | 178, 164, 146 |
+| Warm | 178, 149, 114 |
+| halfway | 178, 126, 77 |
+| Amber | 178, 103, 39 |
+| halfway | 178, 52, 20 |
+| Red | 178, 0, 0 |
+
+Black stayed 0, 0, 0 throughout. Installed on the MacBook Pro M3 Max, settings unchanged. Dragging and clicking the slider in the real app is not tested yet; the simulator was in use.
