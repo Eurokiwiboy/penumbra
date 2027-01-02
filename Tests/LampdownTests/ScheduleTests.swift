@@ -110,7 +110,7 @@ final class ShadeScheduleTests: XCTestCase {
     func testTheMorningFadesOutSlowlyAlsoFromRed() throws {
         try XCTSkipIf(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         let s = Shade(defaults: redNight()), w = try XCTUnwrap(s.windows.values.first)
-        s.followSchedule(now: day(1, 23)); RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        s.followSchedule(now: day(1, 23).addingTimeInterval(600)); RunLoop.main.run(until: Date().addingTimeInterval(0.8))  // a late wake fades in quickly
         s.followSchedule(now: day(2, 7))
         let fade = try XCTUnwrap(w.dark.animation(forKey: "opacity") as? CABasicAnimation)
         XCTAssertEqual(fade.duration, Shade.slowFade)

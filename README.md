@@ -73,6 +73,7 @@ The watchdog cannot help if the whole process is stopped, for example by a debug
 
 - The cursor is not dimmed or coloured (an overlay window cannot cover it). Its colour can be changed in System Settings, Accessibility, Display, Pointer.
 - The colours use a macOS behaviour that Apple does not document. Neutral does not. If a future macOS shows a solid colour instead, press Control-Option-Command-0 and use Neutral.
+- On macOS 14 and 15 a colour keeps the screen redrawing, because a still filter goes wrong there. Expect some extra battery use. macOS 14 is untested.
 - Sidecar, AirPlay and DisplayLink screens are untested.
 - The menu bar icon may be hidden, most often on a laptop display, where the notch leaves less room: macOS drops items when the bar is full. On macOS 14 to 26, if the icon is in no menu bar 8 s after launch, Lampdown opens the panel once by itself. The panel is always Control-Option-Command-P, or open the app again.
 - Details on the hidden icon: On macOS 27 check System Settings, Menu Bar: the "Allow in the Menu Bar" list must have Lampdown switched on, and items set to "When Space Allows" drop out when the bar is full, which happens sooner next to the notch. Fewer menu bar items, or Command-dragging Lampdown's icon to the right, gives it room. Otherwise use the shortcuts, or open the app again for the panel.

@@ -313,3 +313,18 @@ White and black areas measured from a real screenshot on a clean macOS 26 Mac, a
 | Amber | 204, 197, 191 | 193, 174, 154 | 57, 30, 0 |
 
 Known limit: a window can cover the screen but not filter it, so Warm and Amber make black areas glow faintly.
+
+Correction (0.5.0): a window can filter the screen after all, so this limit is gone. See below.
+
+## 0.5.0, true Red and the late-night switch (2 Jan 2027)
+
+Warm, Amber and Red now multiply the picture behind the window (`CALayer.compositingFilter`). Apple documents the property, not its effect on other windows, so `PixelTests` measures it on every macOS version we can get.
+
+White, green, blue and black areas from a real screenshot on a clean macOS 27 Mac, at 30 %, in the screen's own numbers:
+
+| Colour | White | Green | Blue | Black |
+| --- | --- | --- | --- | --- |
+| Neutral | 178, 178, 178 | 0, 178, 0 | 0, 0, 178 | 0, 0, 0 |
+| Warm | 178, 149, 114 | 0, 149, 0 | 0, 0, 114 | 0, 0, 0 |
+| Amber | 178, 103, 39 | 0, 103, 0 | 0, 0, 39 | 0, 0, 0 |
+| Red | 178, 0, 0 | 105, 0, 0 | 20, 0, 0 | 0, 0, 0 |

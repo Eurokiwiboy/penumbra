@@ -70,18 +70,33 @@ final class ShadeWindow: NSPanel {
         change += 1
         let this = change
         if on, !isVisible { orderFrontRegardless() }
-        if tint != .neutral, colour.isHidden { still { grey.isHidden = false; colour.isHidden = false } }
+        if tint != .neutral, colour.isHidden { still { grey.isHidden = false; colour.isHidden = false }; keepDrawing(true) }
         move(grey, "opacity", to: NSNumber(value: tint == .red ? Float(1) : 0), over: time)
         move(colour, "backgroundColor", to: Self.cgColor(tint), over: time)
         move(dark, "opacity", to: NSNumber(value: Float(on ? level : 0)), over: time)
         let finish = { [weak self] in
             guard let self, self.change == this else { return }  // something newer took over
-            if tint == .neutral { self.still { self.grey.isHidden = true; self.colour.isHidden = true } }
+            if tint == .neutral { self.still { self.grey.isHidden = true; self.colour.isHidden = true }; self.keepDrawing(false) }
             if !on { self.orderOut(nil) }
         }
         if time == 0 { finish() } else {
             DispatchQueue.main.asyncAfter(deadline: .now() + time) { MainActor.assumeIsolated { finish() } }
         }
+    }
+
+    /// Before macOS 26, a still window with filters shows solid colour after every second change (measured on macOS 15).
+    /// A window that never stops drawing does not. So there, and only while a colour is on, an animation nobody can see runs.
+    private func keepDrawing(_ on: Bool) {
+        if #available(macOS 26, *) { return }
+        dark.removeAnimation(forKey: "alive")
+        guard on else { return }
+        let a = CABasicAnimation(keyPath: "zPosition")
+        a.fromValue = 0
+        a.toValue = 0.001
+        a.duration = 5
+        a.repeatCount = .infinity
+        a.isRemovedOnCompletion = false
+        dark.add(a, forKey: "alive")
     }
 
     /// Changes layers without macOS's own quarter-second fade.

@@ -50,6 +50,12 @@ final class PixelTests: XCTestCase {
                 }
             }
         }
+        // No flicker: macOS 15 needs help to keep the filters steady.
+        s.pick(.red); s.setLevel(0.3, for: id); wait(0.5)
+        for i in 1...6 {
+            let seen = try shoot("steady \(i)")
+            XCTAssertLessThanOrEqual(seen["black"]!.r, 1); XCTAssertEqual(seen["white"]!.r, 178, accuracy: 3)
+        }
         // A slow change passes through the colours in between and ends where it should.
         s.pick(.neutral); s.setLevel(0, for: id); wait(0.5)
         s.windows[id]!.show(true, tint: .red, level: 0.5, over: 4); wait(1.5)
