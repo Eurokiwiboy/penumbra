@@ -1,12 +1,10 @@
-# Throwaway: can a click-through window filter the screen behind it? Delete this branch afterwards.
 name: Spike
 on: { push: { branches: [claude/spike-red] } }
 permissions: { contents: read }
 jobs:
-  filter:
-    strategy: { fail-fast: false, matrix: { os: [xcode-27] } }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 6
+  pictures:
+    runs-on: xcode-27
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: swiftc -swift-version 5 spike/filter.swift -o /tmp/filter && /tmp/filter
+      - run: LAMPDOWN_SNAPSHOTS=/tmp/snap swift test --filter SnapshotTests 2>&1 | tail -5; for f in /tmp/snap/*dark.png; do echo "B64 $(basename $f) $(base64 -i $f | tr -d '\n' | fold -w 4000 | sed 's/^/B64LINE /' | tr '\n' '~')" | tr '~' '\n'; done

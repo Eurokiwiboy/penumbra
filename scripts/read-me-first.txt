@@ -17,9 +17,10 @@ Hold Control, Option and Command, then press:
    Down arrow   dimmer
    Up arrow     brighter
    S            on or off
-   0            no dimming
+   0            clear the screen at once
    P            show the panel
-The gear opens Settings, where you can set times for the dimming.
+Warm, Amber and Red colour the screen, for late nights.
+The gear opens Settings, where you can set times for the dimming and for Red.
 Lost the panel? Click the Dock icon.
 
 IF THE SCREEN IS TOO DARK

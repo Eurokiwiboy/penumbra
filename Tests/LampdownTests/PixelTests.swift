@@ -2,51 +2,70 @@ import XCTest
 import AppKit
 @testable import Lampdown
 
-/// Measures what reaches the screen for each shade colour, by taking a real screenshot over a white and a black window.
-/// Covers the screen for a few seconds, so it runs only with LAMPDOWN_PIXELS=1 (the clean Macs on GitHub).
+/// Measures what reaches the screen for each shade colour, by taking a real screenshot over windows of plain colour.
+/// Covers the screen for about half a minute, so it runs only with LAMPDOWN_PIXELS=1 (the clean Macs on GitHub).
 @MainActor
 final class PixelTests: XCTestCase {
-    private struct RGB { var r, g, b: Double; var text: String { String(format: "(%.0f, %.0f, %.0f)", r, g, b) } }
+    private struct RGB { var r, g, b: Double; var text: String { String(format: "(%.0f,%.0f,%.0f)", r, g, b) } }
+    private let strips: [(String, NSColor)] = [("white", .white), ("grey", NSColor(deviceWhite: 0.5, alpha: 1)), ("black", .black),
+                                              ("green", NSColor(deviceRed: 0, green: 1, blue: 0, alpha: 1)), ("blue", NSColor(deviceRed: 0, green: 0, blue: 1, alpha: 1))]
 
-    func testEachColourIsVisibleOnTheScreen() throws {
+    func testColoursFilterTheScreen() throws {
         guard ProcessInfo.processInfo.environment["LAMPDOWN_PIXELS"] == "1" else { throw XCTSkip("covers the screen") }
         _ = NSApplication.shared
-        let screen = try XCTUnwrap(NSScreen.screens.first)
-        let halves = [NSColor.white, .black].enumerated().map { i, colour in
-            let f = screen.frame
-            let w = NSWindow(contentRect: NSRect(x: f.minX + CGFloat(i) * f.width / 2, y: f.minY, width: f.width / 2, height: f.height),
+        let screen = try XCTUnwrap(NSScreen.screens.first), f = screen.frame, width = f.width / CGFloat(strips.count)
+        let backs = strips.enumerated().map { i, s in
+            let w = NSWindow(contentRect: NSRect(x: f.minX + CGFloat(i) * width, y: f.minY, width: width, height: f.height),
                              styleMask: .borderless, backing: .buffered, defer: false)
             w.isReleasedWhenClosed = false
-            w.backgroundColor = colour
+            w.backgroundColor = s.1
             w.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue - 1)
             w.orderFrontRegardless()
             return w
         }
-        defer { halves.forEach { $0.orderOut(nil) } }
+        defer { backs.forEach { $0.orderOut(nil) } }
         let s = Shade(defaults: UserDefaults(suiteName: "lampdown.tests.\(UUID())")!)
         defer { s.windows.values.forEach { $0.orderOut(nil) } }
         s.windows.values.forEach { $0.sharingType = .readOnly }  // the real shade stays out of screenshots
         let id = Shade.uuid(of: screen)
-        for (level, warmGap, amberGap) in [(0.1, 6.0, 12.0), (0.3, 15, 30), (0.5, 12, 24), (0.9, 3, 6)] {
+        for level in [0, 0.3, 0.5, 0.9] {
             s.dim(to: level, for: id)
-            var gap: [Tint: Double] = [:], plain = 0.0
+            var last: RGB?, plain = RGB(r: 0, g: 0, b: 0)
             for tint in Tint.allCases {
                 s.pick(tint)  // what the panel's buttons call, while the shade is on
-                RunLoop.main.run(until: Date().addingTimeInterval(1))
-                let (white, black) = try shoot()
-                print("PIXELS level \(level) \(tint.rawValue): white \(white.text) black \(black.text)")
-                gap[tint] = white.r - white.b
-                if tint == .neutral { plain = white.r }
-                XCTAssertEqual(white.r, plain, accuracy: 8, "\(tint) changes how far white is dimmed at \(level)")
+                wait(0.7)
+                let seen = try shoot("level \(level) \(tint.rawValue)")
+                let white = seen["white"]!, black = seen["black"]!
+                if tint == .neutral { plain = white }
+                XCTAssertEqual(white.r, plain.r, accuracy: 3, "\(tint) changes how far red light is dimmed at \(level)")
+                XCTAssertLessThanOrEqual(max(black.r, black.g, black.b), 1, "\(tint) makes black glow at \(level)")
+                if let last { XCTAssertGreaterThan(last.b - white.b, plain.r * 0.1, "\(tint) looks like the colour before it at \(level)") }
+                last = white
+                if tint == .red {
+                    for (name, c) in seen { XCTAssertLessThanOrEqual(max(c.g, c.b), 1, "\(name) keeps green or blue in Red at \(level)") }
+                    if level < 0.9 {
+                        XCTAssertGreaterThan(seen["green"]!.r, 20, "green text vanishes on black at \(level)")
+                        XCTAssertGreaterThan(seen["blue"]!.r, 8, "blue text vanishes on black at \(level)")
+                    }
+                }
             }
-            XCTAssertEqual(gap[.neutral]!, 0, accuracy: 3, "neutral has a colour at \(level)")
-            XCTAssertGreaterThan(gap[.warm]!, warmGap, "warm looks neutral at \(level)")
-            XCTAssertGreaterThan(gap[.amber]!, amberGap, "amber looks neutral at \(level)")
         }
+        // A slow change passes through the colours in between and ends where it should.
+        s.pick(.neutral); s.setLevel(0, for: id); wait(0.5)
+        s.windows[id]!.show(true, tint: .red, level: 0.5, over: 4); wait(1.5)
+        let midway = try shoot("midway to red")["white"]!
+        XCTAssertTrue(midway.b > 10 && midway.b < 245, "no in-between colour: \(midway.text)")
+        wait(4)
+        let end = try shoot("after the slow change")["white"]!
+        XCTAssertLessThanOrEqual(end.b, 1); XCTAssertEqual(end.r, 127, accuracy: 4)
+        s.panic(); wait(0.3)
+        XCTAssertEqual(try shoot("after clearing")["white"]!.b, 255, accuracy: 1)
     }
 
-    /// The colours in the middle of the white half and of the black half, in sRGB, 0 to 255.
-    private func shoot() throws -> (RGB, RGB) {
+    private func wait(_ t: Double) { RunLoop.main.run(until: Date().addingTimeInterval(t)) }
+
+    /// The colour in the middle of every strip, 0 to 255, in the screen's own numbers.
+    private func shoot(_ name: String) throws -> [String: RGB] {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("lampdown-\(UUID()).png")
         defer { try? FileManager.default.removeItem(at: url) }
         let p = Process()
@@ -54,10 +73,14 @@ final class PixelTests: XCTestCase {
         p.arguments = ["-x", "-m", url.path]
         try p.run(); p.waitUntilExit()
         let rep = try XCTUnwrap(NSBitmapImageRep(data: Data(contentsOf: url)))
-        func at(_ x: Double) throws -> RGB {
-            let c = try XCTUnwrap(rep.colorAt(x: Int(Double(rep.pixelsWide) * x), y: rep.pixelsHigh / 2)?.usingColorSpace(.sRGB))
-            return RGB(r: c.redComponent * 255, g: c.greenComponent * 255, b: c.blueComponent * 255)
+        XCTAssertEqual(rep.bitsPerSample, 8)
+        var seen: [String: RGB] = [:]
+        for (i, s) in strips.enumerated() {
+            var c = [Int](repeating: 0, count: 5)
+            rep.getPixel(&c, atX: Int((Double(i) + 0.5) * Double(rep.pixelsWide) / Double(strips.count)), y: rep.pixelsHigh / 2)
+            seen[s.0] = RGB(r: Double(c[0]), g: Double(c[1]), b: Double(c[2]))
         }
-        return (try at(0.25), try at(0.75))
+        print("PIXELS \(name): " + strips.map { "\($0.0) \(seen[$0.0]!.text)" }.joined(separator: " "))
+        return seen
     }
 }
