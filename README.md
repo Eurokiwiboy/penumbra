@@ -49,7 +49,7 @@ The control panel opens on every launch except a launch at login, and when you c
 
 ## Colours
 
-Neutral, Warm, Amber and Red, each with less green and blue light than the one before. Picking a colour switches the shade on, and it shows at 0 % dimming too. Black stays black. Red leaves no green or blue in the picture and turns coloured text into shades of red, so it stays readable. Pure blue text is the darkest.
+One slider goes from Neutral to Red, with less green and blue light the further it goes. Warm, Amber and Red sit on the way; click a name to jump to it. Picking a colour switches the shade on, and it shows at 0 % dimming too. Black stays black. Red leaves no green or blue in the picture and turns coloured text into shades of red, so it stays readable. Pure blue text is the darkest.
 
 Red is for comfort in a dark room. Lampdown makes no claim that it improves sleep. Red on black has less contrast than white on black, status colours look alike, and people with red colour blindness may not be able to read it. Amber is the better choice then.
 
