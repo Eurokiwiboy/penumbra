@@ -16,7 +16,7 @@ func shoot(_ expect: [Int]) -> String {
     let ok = zip(v[0], expect).allSatisfy { abs($0 - $1) <= 2 } && v[1].max()! <= 1
     return ok ? "ok" : "BAD w\(v[0]) k\(v[1]) g\(v[2])"
 }
-struct V { var name = ""; var alpha = 1.0; var inset = 0.0; var alwaysOn = false; var winAlpha = 1.0; var bg = false; var darkFirst = false; var split = false; var layerOpacity: Float = 1; var nudge = false }
+struct V { var name = ""; var alpha = 1.0; var inset = 0.0; var alwaysOn = false; var winAlpha = 1.0; var bg = false; var darkFirst = false; var split = false; var layerOpacity: Float = 1; var nudge = false; var hosted = false; var twice = 0; var fresh = false; var reorder = false; var keepRunning = false }
 func run(_ v: V) {
     func win() -> NSPanel {
         let w = NSPanel(contentRect: f, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -24,7 +24,9 @@ func run(_ v: V) {
         w.backgroundColor = v.bg ? NSColor(white: 0, alpha: 0.002) : .clear; w.alphaValue = v.winAlpha
         w.level = .screenSaver; w.sharingType = .readOnly; w.contentView!.wantsLayer = true; return w
     }
-    let w = win(), root = w.contentView!.layer!
+    var w = win()
+    if v.hosted { let h = NSView(frame: CGRect(origin: .zero, size: f.size)); h.layer = CALayer(); h.wantsLayer = true; w.contentView = h }
+    var root = w.contentView!.layer!
     func layer(_ r: Double, _ g: Double, _ b: Double, _ a: Double, _ flt: String?) -> CALayer {
         let l = CALayer(); l.backgroundColor = CGColor(srgbRed: r, green: g, blue: b, alpha: a); l.compositingFilter = flt
         l.frame = CGRect(origin: .zero, size: f.size).insetBy(dx: v.inset, dy: v.inset); return l }
@@ -43,18 +45,22 @@ func run(_ v: V) {
     w.orderFrontRegardless()
     for (n, g, b, l) in [("neutral.3", 1, 1, 0.3), ("warm.3", 0.84, 0.64, 0.3), ("amber.3", 0.58, 0.22, 0.3), ("red.3", 0, 0, 0.3), ("red0", 0, 0, 0), ("neutral0", 1, 1, 0), ("warm0", 0.84, 0.64, 0), ("red.9", 0, 0, 0.9)] as [(String, Double, Double, Double)] {
         set(g, b, l); if v.nudge { w.setFrame(f.insetBy(dx: -1, dy: -1), display: true); w.setFrame(f, display: true) }
+        
+        if v.fresh { let old = w; w = win(); root = w.contentView!.layer!; for l in [grey, colour, dark] { root.addSublayer(l) }; w.orderFrontRegardless(); wait(0.05); old.orderOut(nil) }
+        if v.twice > 0 { for i in 1...v.twice { wait(0.05); CATransaction.begin(); CATransaction.setDisableActions(true); dark.opacity = Float(l) + (i % 2 == 1 ? 0.001 : 0); CATransaction.commit() } }
+        if v.reorder { w.orderOut(nil); w.orderFrontRegardless() }
+        if v.keepRunning, dark.animation(forKey: "k") == nil { let a = CABasicAnimation(keyPath: "zPosition"); a.fromValue = 0; a.toValue = 0.001; a.duration = 5; a.repeatCount = .infinity; dark.add(a, forKey: "k") }
         wait(0.45)
         out += " \(n):" + shoot([255 * (1 - l), 255 * (1 - l) * g, 255 * (1 - l) * b].map { Int($0.rounded()) })
     }
     print(out); w.orderOut(nil); wait(0.2)
 }
 wait(0.5)
-run(V(name: "as it is"))
-run(V(name: "colour alpha 0.996", alpha: 0.996))
-run(V(name: "layer opacity 0.996", layerOpacity: 0.996))
-run(V(name: "never hidden", alwaysOn: true))
-run(V(name: "inset 1 point", inset: 1))
-run(V(name: "window alpha 0.999", winAlpha: 0.999))
-run(V(name: "window background 0.002", bg: true))
-run(V(name: "dark layer first", darkFirst: true))
-run(V(name: "larger than window", inset: -2))
+for r in 1...2 { run(V(name: "as it is \(r)")) }
+run(V(name: "hosted layer", hosted: true))
+run(V(name: "one more commit", twice: 1))
+run(V(name: "two more commits", twice: 2))
+run(V(name: "new window each time", fresh: true))
+run(V(name: "out and in again", reorder: true))
+run(V(name: "always animating", keepRunning: true))
+run(V(name: "frame nudge", nudge: true))
