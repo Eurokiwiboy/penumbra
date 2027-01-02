@@ -1,5 +1,5 @@
 import XCTest
-@testable import Penumbra
+@testable import Lampdown
 
 final class ClampTests: XCTestCase {
     func testClampSnapsToFivePercentWithinRange() {

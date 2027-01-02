@@ -283,3 +283,33 @@ Commits: 3cd8154 (Dock app, panel on launch, 0.2.0), e162291 (`scripts/make_dmg.
 | Elliott's settings | Unchanged (XML diff against the export), shade off at 5 % | same |
 
 Not done: notarisation (needs the paid Apple Developer Program), a real login launch, a person looking at the Dock and menu bar.
+
+## 0.4.0 (Lampdown), 1 January 2027
+
+Build cf6cfec. Clean GitHub Macs: 23 unit tests (the drawing test is skipped there) and `smoke.sh` on macOS 15 (Apple silicon, Intel) and macOS 26, all passed. MacBook Pro M3 Max, macOS 27.3, with a second display LP-Y9:
+
+| Check | Result |
+| --- | --- |
+| Shade over another app's full-screen Space (Chrome on LP-Y9) | Pass. Failed in the first 0.4.0 build (ccf496d), fixed in cf6cfec |
+| Panel while that Space shows | Pass, opens on the built-in display |
+| Settings carried over from Penumbra 0.3.0 | Pass (ccf496d) |
+| Fade on and off | 0.23 s and 0.22 s, no steps back |
+| Schedule | On and off about 1.5 s after the minute |
+| Names and values for VoiceOver, read through the accessibility interface | Pass. VoiceOver itself not run |
+| Main-thread freeze | 3 of 3 (ccf496d), 1 of 1 (cf6cfec) |
+| Network, idle CPU | No sockets, 0.01 s CPU in 30 s (ccf496d) |
+| Look and colours by eye, flash on Space change, macOS 14, M5 | Not tested |
+
+## 0.4.1, shade colours (2 Jan 2027)
+
+Elliott reported that Neutral, Warm and Amber looked the same. Two causes: the old tints were almost black, and the only connected screen was saved at 0 %, where no colour can show. The 0.4.0 test had checked the setting, not the screen.
+
+White and black areas measured from a real screenshot on a clean macOS 26 Mac, at 30 %:
+
+| Colour | Old, white | New, white | New, black |
+| --- | --- | --- | --- |
+| Neutral | 191, 191, 191 | 191, 191, 191 | 0, 0, 0 |
+| Warm | 198, 194, 191 | 192, 183, 173 | 28, 13, 0 |
+| Amber | 204, 197, 191 | 193, 174, 154 | 57, 30, 0 |
+
+Known limit: a window can cover the screen but not filter it, so Warm and Amber make black areas glow faintly.

@@ -1,6 +1,6 @@
 import XCTest
 import AppKit
-@testable import Penumbra
+@testable import Lampdown
 
 final class MenuBarCheckTests: XCTestCase {
     let builtin = NSRect(x: 0, y: 0, width: 2056, height: 1329)
@@ -23,7 +23,7 @@ final class MenuBarCheckTests: XCTestCase {
 
 @MainActor
 final class FirstRunTests: XCTestCase {
-    private func suite() -> UserDefaults { UserDefaults(suiteName: "penumbra.tests.\(UUID())")! }
+    private func suite() -> UserDefaults { UserDefaults(suiteName: "lampdown.tests.\(UUID())")! }
 
     func testFirstRunStartsOffAndEndsWhenSwitchedOn() {
         let d = suite()

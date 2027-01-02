@@ -6,6 +6,9 @@ final class LoginItem: ObservableObject {
     @Published private(set) var enabled = SMAppService.mainApp.status == .enabled
     @Published private(set) var lastError: String?
 
+    /// The user can change this in System Settings, so read it again when the settings window opens.
+    func refresh() { enabled = SMAppService.mainApp.status == .enabled }
+
     func set(_ on: Bool) {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
@@ -14,7 +17,7 @@ final class LoginItem: ObservableObject {
             // requiresApproval means macOS wants the user to switch it on in System Settings, Login Items.
             let st = SMAppService.mainApp.status
             lastError = st == .requiresApproval
-                ? "Allow Penumbra in System Settings, General, Login Items."
+                ? "Allow Lampdown in System Settings, General, Login Items."
                 : "\(error.localizedDescription) (status \(st.rawValue))"
             if st == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
         }

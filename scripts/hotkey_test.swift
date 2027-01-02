@@ -1,11 +1,11 @@
 // Presses the global shortcuts with real key events and times how long the overlay takes to change.
-// Run with Penumbra open at level 30 %, shade on. Exits 1 on any failure.
+// Run with Lampdown open at level 30 %, shade on. Exits 1 on any failure.
 import CoreGraphics
 import Foundation
 
 func alphas() -> [Double] {
     let l = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-    return l.filter { ($0[kCGWindowOwnerName as String] as? String) == "Penumbra" && ($0[kCGWindowLayer as String] as? Int) == 1000 }
+    return l.filter { ($0[kCGWindowOwnerName as String] as? String) == "Lampdown" && ($0[kCGWindowLayer as String] as? Int) == 1000 }
         .map { (($0[kCGWindowAlpha as String] as? Double ?? 0) * 100).rounded() / 100 }
 }
 func press(_ key: CGKeyCode) {
