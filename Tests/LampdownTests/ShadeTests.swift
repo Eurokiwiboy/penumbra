@@ -96,7 +96,7 @@ final class ShadeTests: XCTestCase {
     func testTheColourIsSavedAndOldOnesAreRead() {
         let d = freshDefaults(), s = Shade(defaults: d)
         s.pick(Tint(step: 30)); XCTAssertEqual(Shade(defaults: d).tint.step, 30)
-        for stop in Tint.stops {
+        for stop in Tint.stops where stop.tint != .red {
             let old = freshDefaults(); old.set(stop.name.lowercased(), forKey: "tint")
             XCTAssertEqual(Shade(defaults: old).tint, stop.tint, "saved by 0.5")
         }
@@ -137,10 +137,30 @@ final class ShadeTests: XCTestCase {
         XCTAssertEqual(Shade(defaults: d).quietApps, [:], "an emptied list stays empty")
     }
 
-    func testThePanelGoesUnderAColourButStaysReadable() {
-        XCTAssertTrue(AppModel.panelGoesUnder(isOn: true, tint: .red, levels: [0, 0.6]))
-        XCTAssertFalse(AppModel.panelGoesUnder(isOn: true, tint: .red, levels: [0, 0.75]), "too dark to find it")
-        XCTAssertFalse(AppModel.panelGoesUnder(isOn: false, tint: .red, levels: [0]))
-        XCTAssertFalse(AppModel.panelGoesUnder(isOn: true, tint: .neutral, levels: [0.3]))
+    // MARK: Ways out (Elliott got stuck in Red on 2 January 2027)
+
+    func testTheWayOutForgetsTheColour() throws {
+        let s = Shade(defaults: freshDefaults()), w = try XCTUnwrap(s.windows.values.first)
+        s.pick(.red); s.panic()
+        XCTAssertEqual(s.tint, .neutral)
+        s.dimmer(); settle()
+        XCTAssertTrue(s.isOn); XCTAssertEqual(look(w), "on dark 0.05 filter none", "dimming again must not bring Red back")
+    }
+
+    func testARestartNeverOpensPastAmber() {
+        for step in [41, 50, 60] {
+            let d = freshDefaults(); d.set(step, forKey: "colour"); d.set(true, forKey: "isOn")
+            XCTAssertEqual(Shade(defaults: d).tint, .neutral, "step \(step)")
+        }
+        let d = freshDefaults(); d.set(40, forKey: "colour"); XCTAssertEqual(Shade(defaults: d).tint, .amber, "Amber is readable, so it stays")
+    }
+
+    func testADamagedLevelCannotBlackOutTheScreen() {
+        let d = freshDefaults(); d.set(["x": 1.0], forKey: "levels")
+        XCTAssertLessThanOrEqual(Shade(defaults: d).level(for: "x"), 0.9)
+    }
+
+    func testHidingAppsDoesNotHideTheShade() throws {
+        XCTAssertFalse(try XCTUnwrap(Shade(defaults: freshDefaults()).windows.values.first).canHide)
     }
 }
