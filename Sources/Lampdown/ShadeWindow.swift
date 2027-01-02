@@ -86,9 +86,10 @@ final class ShadeWindow: NSPanel {
 
     /// Before macOS 26, a still window with filters shows solid colour after every second change (measured on macOS 15).
     /// A window that never stops drawing does not. So there, and only while a colour is on, an animation nobody can see runs.
+    /// It has to sit on a layer that shows: macOS skips it on `dark` at 0 %.
     private func keepDrawing(_ on: Bool) {
         if #available(macOS 26, *) { return }
-        dark.removeAnimation(forKey: "alive")
+        colour.removeAnimation(forKey: "alive")
         guard on else { return }
         let a = CABasicAnimation(keyPath: "zPosition")
         a.fromValue = 0
@@ -96,7 +97,7 @@ final class ShadeWindow: NSPanel {
         a.duration = 5
         a.repeatCount = .infinity
         a.isRemovedOnCompletion = false
-        dark.add(a, forKey: "alive")
+        colour.add(a, forKey: "alive")
     }
 
     /// Changes layers without macOS's own quarter-second fade.
