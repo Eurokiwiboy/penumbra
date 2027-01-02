@@ -1,7 +1,7 @@
 #!/bin/bash
 # P9 Fix 1 live test. Backs up the settings, runs build/hooks/Lampdown.app for 4 s in two states, restores the settings exactly.
 #   existing: only firstRunDone removed (a user from before P9): expect no first-run panel.
-#   first:    firstRunDone and isOn removed (a new user): expect the panel and overlays at alpha 0.
+#   first:    firstRunDone and isOn removed (a new user): expect the panel and no overlay on screen.
 # Prints every window of the build instance (onscreen=1 means drawn): overlays at layer 1000, panel at 1001.
 mkdir -p build/tools; swiftc -O scripts/allwin.swift -o build/tools/allwin
 set -uo pipefail

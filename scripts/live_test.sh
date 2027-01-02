@@ -4,7 +4,7 @@ set -u
 cd "$(dirname "$0")/.."
 fail=0
 check() { if [ "$2" = "$3" ]; then echo "PASS $1 (got $2)"; else echo "FAIL $1 (want $3, got $2)"; fail=1; fi; }
-alphas() { swift scripts/windows.swift | grep 'layer=1000' | sed 's/.*alpha=\([0-9.]*\).*/\1/' | awk '{printf "%.2f ", $1}'; }
+shades() { swift scripts/windows.swift | grep -c 'layer=1000'; }  # how dark and which colour: PixelTests measures that
 ax() { for _ in 1 2 3; do out=$(ax1 "$@" 2>/dev/null) && { echo "$out"; return 0; }; sleep 1; done; echo "ax failed: $*"; return 1; }
 ax1() { open build/Lampdown.app; sleep 0.5   # opening the running app shows its control panel
 osascript - "$@" <<'OSA'
@@ -44,16 +44,8 @@ open build/Lampdown.app; sleep 2
 echo "INFO menu bars seen by System Events after launch: $(menubars) (2 = icon exposed; macOS 27 hides some items, so not a pass/fail check)"
 n=$(swift scripts/windows.swift | grep -c 'layer=1000'); screens=$(swift -e 'import AppKit; print(NSScreen.screens.count)' 2>/dev/null || echo "?")
 check "one overlay per screen" "$n" "$screens"
-check "default level" "$(alphas)" "$(printf '0.30 %.0s' $(seq "$screens"))"
-for lv in 0.9 0.55 0.05; do
-  label=$(ax slider "$(awk -v l=$lv 'BEGIN{printf "%d", l*20+0.5}')"); want=$(printf '%.2f ' $(for _ in $(seq "$screens"); do echo $lv; done))
-  check "slider $lv label=[$label]" "$(alphas)" "$want"
-done
-ax slider 18 1 >/dev/null; ax slider 4 2 >/dev/null
-check "each display keeps its own level" "$(alphas | tr ' ' '\n' | sort -u | grep -c .)" "$screens"
-ax slider 1 >/dev/null
-ax toggle >/dev/null; check "toggle off sets overlays to alpha 0" "$(alphas)" "$(printf '0.00 %.0s' $(seq "$screens"))"
-t=$(ax toggle); check "toggle on restores [ax: $t]" "$(alphas)" "$(printf '0.05 %.0s' $(seq "$screens"))"
+ax toggle >/dev/null; check "toggle off removes the overlays" "$(shades)" "0"
+t=$(ax toggle); check "toggle on restores them [ax: $t]" "$(shades)" "$screens"
 for t in 1 2 3; do
   open build/Lampdown.app; sleep 2
   pkill -9 -x Lampdown; sleep 0.3

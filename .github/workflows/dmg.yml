@@ -22,6 +22,16 @@ jobs:
         with: { name: hooks, path: build/hooks.zip, if-no-files-found: error, retention-days: 3 }
       - uses: actions/upload-artifact@v4
         with: { name: dmg, path: build/*.dmg, if-no-files-found: error }
+  # The colours rely on behaviour Apple does not document, so they are measured on every macOS version we support and can get.
+  pixels:
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-15, xcode-27] }  # macos-26 is covered by build; the xcode-27 image runs macOS 27
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sw_vers && LAMPDOWN_PIXELS=1 swift test
   smoke:
     needs: build
     strategy:

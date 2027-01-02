@@ -8,7 +8,11 @@ extension View {
 
     /// Stretches a segmented control to the panel's width, where macOS allows it (26 and later).
     @ViewBuilder func fullWidth() -> some View {
+        #if compiler(>=6.2)  // older Xcodes do not know buttonSizing
         if #available(macOS 26, *) { buttonSizing(.flexible) } else { self }
+        #else
+        self
+        #endif
     }
 }
 
