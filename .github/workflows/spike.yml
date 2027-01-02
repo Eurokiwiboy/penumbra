@@ -1,0 +1,12 @@
+# Throwaway: can a click-through window filter the screen behind it? Delete this branch afterwards.
+name: Spike
+on: { push: { branches: [claude/spike-red] } }
+permissions: { contents: read }
+jobs:
+  filter:
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26, macos-27] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: swiftc -swift-version 5 spike/filter.swift -o /tmp/filter && /tmp/filter
