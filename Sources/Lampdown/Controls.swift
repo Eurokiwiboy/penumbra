@@ -1,3 +1,4 @@
+import Accessibility
 import SwiftUI
 
 extension View {
@@ -11,6 +12,8 @@ extension View {
 struct Controls: View {
     @ObservedObject var shade: Shade
     var openSettings: () -> Void = {}
+    /// False when another app holds ⌃⌥⌘0.
+    var clearKeyWorks = true
     static let width = 300.0
 
     var body: some View {
@@ -26,9 +29,26 @@ struct Controls: View {
             }
             ForEach(shade.displays) { DisplayRow(shade: shade, display: $0) }
             ColourRow(shade: shade)
+            // One line that changes its text, so the panel never changes size under a held slider.
             HStack {
-                Text("⌃⌥⌘0 clears the shade").font(.caption).foregroundStyle(.secondary)
-                    .accessibilityLabel("Control Option Command 0 clears the shade")
+                if let end = shade.trialEnds {
+                    TimelineView(.periodic(from: end.addingTimeInterval(-Shade.trialTime), by: 1)) { t in
+                        Text("Goes back in \(max(0, Int(end.timeIntervalSince(t.date).rounded(.up)))) s").monospacedDigit()
+                    }
+                    Spacer()
+                    Button("Keep this colour") { shade.endTrial() }.buttonStyle(.borderedProminent)
+                } else {
+                    Text(clearKeyWorks ? "Or press ⌃⌥⌘0 at any time" : "Another app uses ⌃⌥⌘0").font(.caption).foregroundStyle(.secondary)
+                        .accessibilityLabel(clearKeyWorks ? "Or press Control Option Command 0 at any time" : "Another app uses Control Option Command 0")
+                }
+            }
+            .frame(height: 24)
+            .onChange(of: shade.trialEnds != nil) { _, open in
+                if open { AccessibilityNotification.Announcement("This colour goes back in 15 seconds unless you choose Keep this colour").post() }
+            }
+            HStack {
+                Button("Back to normal") { shade.panic() }.buttonStyle(.bordered)
+                    .accessibilityHint("Switches the shade off and clears the colour")
                 Spacer()
                 Button(action: openSettings) { Image(systemName: "gearshape") }
                     .help("Settings").accessibilityLabel("Settings")

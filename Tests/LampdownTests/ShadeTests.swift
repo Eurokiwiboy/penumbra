@@ -155,6 +155,35 @@ final class ShadeTests: XCTestCase {
         let d = freshDefaults(); d.set(40, forKey: "colour"); XCTAssertEqual(Shade(defaults: d).tint, .amber, "Amber is readable, so it stays")
     }
 
+    func testADeepColourGoesBackUnlessKept() throws {
+        let s = Shade(defaults: freshDefaults())
+        s.pick(.amber); XCTAssertNil(s.trialEnds, "Amber asks nothing"); s.pick(.neutral); s.isOn = false
+        s.pick(.red); XCTAssertEqual(try XCTUnwrap(s.trialEnds).timeIntervalSinceNow, 15, accuracy: 1)
+        s.pick(Tint(step: 50)); s.goBack()
+        XCTAssertEqual(s.tint, .neutral); XCTAssertFalse(s.isOn, "as it was before"); XCTAssertNil(s.trialEnds)
+        s.pick(.red); s.endTrial(); s.goBack(); XCTAssertEqual(s.tint, .red, "kept"); XCTAssertTrue(s.isOn)
+        s.pick(Tint(step: 55)); XCTAssertNil(s.trialEnds, "asked once, not at every move")
+        s.pick(.warm); s.pick(.red); s.toggle(); s.goBack(); XCTAssertFalse(s.isOn, "it never switches the shade on"); XCTAssertEqual(s.tint, .warm)
+        s.pick(.red); s.pick(.warm); XCTAssertNil(s.trialEnds, "moving back by hand answers it")
+    }
+
+    func testTheTrialEndsByItself() {
+        let s = Shade(defaults: freshDefaults())
+        s.pick(.red); RunLoop.main.run(until: Date().addingTimeInterval(Shade.trialTime + 0.5))
+        XCTAssertEqual(s.tint, .neutral); XCTAssertFalse(s.isOn)
+    }
+
+    func testAfterACrashTheShadeStartsOff() {
+        let d = freshDefaults(); d.set(true, forKey: "isOn"); d.set(20, forKey: "colour"); d.set(0.9, forKey: "level")
+        XCTAssertTrue(Shade(defaults: d).isOn)
+        let s = Shade(defaults: d, afterCrash: true); XCTAssertFalse(s.isOn); XCTAssertEqual(s.tint, .neutral)
+    }
+
+    func testThePanelIsAboveTheShade() throws {
+        let s = Shade(defaults: freshDefaults())
+        XCTAssertGreaterThan(AppModel.makePanel(Controls(shade: s)).level.rawValue, try XCTUnwrap(s.windows.values.first).level.rawValue)
+    }
+
     func testADamagedLevelCannotBlackOutTheScreen() {
         let d = freshDefaults(); d.set(["x": 1.0], forKey: "levels")
         XCTAssertLessThanOrEqual(Shade(defaults: d).level(for: "x"), 0.9)

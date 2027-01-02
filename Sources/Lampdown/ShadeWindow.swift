@@ -25,6 +25,8 @@ struct Tint: Hashable {
         else { return nil }
     }
 
+    /// Past Amber, where text loses so much contrast that controls can be hard to find.
+    var isDeep: Bool { step > Self.amber.step }
     var slider: Double { Double(step) / Double(Self.last) }
     private var place: (from: Int, part: Double) {
         let i = min(step / 20, 2)
@@ -61,6 +63,7 @@ final class ShadeWindow: NSPanel {
         ignoresMouseEvents = true
         hasShadow = false
         isReleasedWhenClosed = false
+        canHide = false  // Hide Others in another app must not take the shade away and bring it back later
         collectionBehavior = Shade.everywhere.union([.stationary, .ignoresCycle])
         level = .screenSaver
         sharingType = TestHooks.value("CAPTURE") == nil ? .none : .readOnly  // screenshots stay clear

@@ -132,6 +132,13 @@ final class ShadeScheduleTests: XCTestCase {
         s.panic(); XCTAssertFalse(w.isVisible, "the way out works during a slow fade")
     }
 
+    func testTheClockAnswersAnOpenQuestion() {
+        let s = Shade(defaults: redNight())
+        s.followSchedule(now: day(1, 22)); s.pick(.red)
+        s.followSchedule(now: day(1, 23)); XCTAssertNil(s.trialEnds); XCTAssertEqual(s.tint, .red, "the schedule asked for Red")
+        s.followSchedule(now: day(2, 8)); XCTAssertEqual(s.tint, .warm)
+    }
+
     func testSwitchingTheRedTimeOffBringsTheColourBack() {
         let s = Shade(defaults: redNight())
         s.followSchedule(now: day(1, 23)); s.schedule.lateOn = false

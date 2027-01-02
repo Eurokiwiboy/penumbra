@@ -1,5 +1,6 @@
 #!/bin/bash
 # Builds build/Lampdown.app, ad-hoc signed ("Sign to Run Locally"). Overwrites files in place; no deletes.
+# STORE=1 adds the App Sandbox that the Mac App Store requires (a trial: it is still ad-hoc signed and cannot be submitted).
 # HOOKS=1 builds build/hooks/Lampdown.app instead, with the test switches (LAMPDOWN_TRACE and so on). Never ship that one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,7 +26,10 @@ cp -f "$CAR/Assets.car" "$APP/Contents/Resources/Assets.car"
 install -m 644 assets/brand/glyph_36.png assets/brand/glyph_72.png "$APP/Contents/Resources/"
 cp -f "$(swift build -c release "${ARCHS[@]}" --show-bin-path)/Lampdown" "$APP/Contents/MacOS/Lampdown"
 cp -f scripts/Info.plist "$APP/Contents/Info.plist"
+install -m 644 scripts/PrivacyInfo.xcprivacy "$APP/Contents/Resources/PrivacyInfo.xcprivacy"
 strip -S "$APP/Contents/MacOS/Lampdown" 2>/dev/null  # drop debug symbols: they hold the build folder path (the user name)
-codesign --force --sign - "$APP"
+SIGN=(--force --sign -)
+if [ "${STORE:-}" = 1 ]; then SIGN+=(--entitlements scripts/store.entitlements --options runtime); fi
+codesign "${SIGN[@]}" "$APP"
 codesign --verify --verbose "$APP"
 echo "Built $APP"
