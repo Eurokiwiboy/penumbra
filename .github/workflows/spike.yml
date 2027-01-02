@@ -4,7 +4,7 @@ on: { push: { branches: [claude/spike-red] } }
 permissions: { contents: read }
 jobs:
   filter:
-    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26, macos-27] } }
+    strategy: { fail-fast: false, matrix: { os: [xcode-27] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 6
     steps:
