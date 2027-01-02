@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import ServiceManagement
 
@@ -22,6 +23,7 @@ final class AppModel: NSObject, ObservableObject {
     private var settings: NSWindow?
     private var statusItem: NSStatusItem?
     private var popover: NSPopover?
+    private var following: AnyCancellable?
 
     private var traceCounts: [UInt: Int] = [:]
     private var traceMonitor: Any?
@@ -145,6 +147,18 @@ final class AppModel: NSObject, ObservableObject {
         return p
     }
 
+    /// The panel floats above the shade so it can always be read. With a colour on it goes under, or it would be the one
+    /// white thing on a red screen, unless the shade is so dark that it would be hard to find.
+    static func panelGoesUnder(isOn: Bool, tint: Tint, levels: [Double]) -> Bool {
+        isOn && tint != .neutral && levels.allSatisfy { $0 <= 0.6 }
+    }
+
+    private func setPanelLevel() {
+        let under = Self.panelGoesUnder(isOn: shade.isOn, tint: shade.tint, levels: shade.displays.map { shade.level(for: $0.id) })
+        let level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + (under ? -1 : 1))
+        if let panel, panel.level != level { panel.level = level }
+    }
+
     /// The settings window: a normal window, so it sits under the shade like any other.
     @objc func showSettings() {
         popover?.performClose(nil)
@@ -167,6 +181,9 @@ final class AppModel: NSObject, ObservableObject {
         if panel == nil {
             panel = Self.makePanel(controls())
         }
+        setPanelLevel()
+        // objectWillChange comes before the change, so look on the next turn of the run loop.
+        if following == nil { following = shade.objectWillChange.receive(on: RunLoop.main).sink { [weak self] in self?.setPanelLevel() } }
         panel?.orderFrontRegardless()
         NSApp.activate(ignoringOtherApps: true)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { MainActor.assumeIsolated {

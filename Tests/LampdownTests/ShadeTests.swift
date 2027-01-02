@@ -118,4 +118,11 @@ final class ShadeTests: XCTestCase {
         s.quietApps = [:]; XCTAssertNil(s.pausedFor)
         XCTAssertEqual(Shade(defaults: d).quietApps, [:], "an emptied list stays empty")
     }
+
+    func testThePanelGoesUnderAColourButStaysReadable() {
+        XCTAssertTrue(AppModel.panelGoesUnder(isOn: true, tint: .red, levels: [0, 0.6]))
+        XCTAssertFalse(AppModel.panelGoesUnder(isOn: true, tint: .red, levels: [0, 0.75]), "too dark to find it")
+        XCTAssertFalse(AppModel.panelGoesUnder(isOn: false, tint: .red, levels: [0]))
+        XCTAssertFalse(AppModel.panelGoesUnder(isOn: true, tint: .neutral, levels: [0.3]))
+    }
 }
