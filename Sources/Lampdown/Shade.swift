@@ -1,34 +1,5 @@
 import AppKit
 
-/// The colour of the shade. It tints the dimming; it is not a blue light filter.
-enum Tint: String, CaseIterable, Identifiable {
-    case neutral, warm, amber
-    var id: String { rawValue }
-    var name: String { rawValue.capitalized }
-
-    /// How much green and blue the colour takes out of white, as parts of 1. Red is left alone.
-    private var cut: (green: Double, blue: Double) {
-        switch self {
-        case .neutral: (0, 0)
-        case .warm: (0.055, 0.12)
-        case .amber: (0.11, 0.24)
-        }
-    }
-
-    /// The window colour and opacity that dim white by `level` and tint what is left.
-    /// A window can only cover the screen, not filter it: on the screen, result = content x (1 - opacity) + colour x opacity.
-    /// So blue is dimmed by the opacity alone, and the colour puts red and green back. Black areas pick up a faint glow,
-    /// never brighter than the tint itself. The tint grows from nothing at 0 % and is stronger on a very dark screen,
-    /// where the eye sees less colour.
-    func cover(at level: Double) -> (color: NSColor, opacity: Double) {
-        let strength = min(1, level / 0.2) * (1 + 0.8 * max(0, (level - 0.5) / 0.4))
-        let green = (1 - level) * (1 - cut.green * strength), blue = (1 - level) * (1 - cut.blue * strength)
-        let opacity = 1 - blue
-        guard self != .neutral, opacity > 0 else { return (.black, level) }
-        return (NSColor(srgbRed: (1 - level - blue) / opacity, green: (green - blue) / opacity, blue: 0, alpha: 1), opacity)
-    }
-}
-
 /// One borderless click-through window per screen, each with its own saved level.
 @MainActor
 final class Shade: ObservableObject {
@@ -38,26 +9,40 @@ final class Shade: ObservableObject {
     /// Every Space, including other apps' full-screen ones.
     static let everywhere: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications, .fullScreenAuxiliary]
     static let fadeTime = 0.25
+    /// Switches made by the clock are slow, so nobody working gets a flash.
+    static let slowFade = 30.0
     struct Display: Identifiable, Equatable { let id: String; let name: String }
 
     private let defaults: UserDefaults
     /// Level per display, keyed by the display's UUID so it survives replugging and reboots.
     @Published private(set) var levels: [String: Double]
     @Published var isOn: Bool {
-        didSet { defaults.set(isOn, forKey: "isOn"); if isOn { defaults.set(true, forKey: "firstRunDone") }; apply(fade: true) }
+        didSet { defaults.set(isOn, forKey: "isOn"); if isOn { defaults.set(true, forKey: "firstRunDone") }; apply(over: pace ?? Self.fadeTime) }
     }
     @Published var tint: Tint {
-        didSet { defaults.set(tint.rawValue, forKey: "tint"); apply() }
+        didSet { defaults.set(tint.rawValue, forKey: "tint"); apply(over: pace ?? 0) }
     }
+    /// Apps that get a clear screen while they are in front: bundle id and name. The App Store is there from the start,
+    /// because macOS hides its purchase button under a shade.
+    @Published var quietApps: [String: String] {
+        didSet { defaults.set(quietApps, forKey: "quietApps"); followFront(front) }
+    }
+    /// The quiet app in front now, if any.
+    @Published private(set) var pausedFor: String?
+    private var front: String?
+    private var pace: Double?
     @Published var schedule: Schedule {
         didSet {
             guard schedule != oldValue else { return }
             defaults.set(schedule.enabled, forKey: "scheduleOn")
             defaults.set(schedule.start, forKey: "scheduleStart")
             defaults.set(schedule.end, forKey: "scheduleEnd")
+            defaults.set(schedule.lateOn, forKey: "scheduleLateOn")
+            defaults.set(schedule.late, forKey: "scheduleLate")
             // A new schedule that covers this moment switches the shade on; it never switches it off by being edited.
             let last = schedule.boundary(.backward, of: Date())
-            if last?.turnsOn == true, !isOn { isOn = true }
+            if last?.to == .red { turnRed() } else { leaveRed() }
+            if let last, last.to != .off, !isOn { isOn = true }
             handled(last)
             startTimer()
         }
@@ -68,7 +53,7 @@ final class Shade: ObservableObject {
     private(set) var rebuildCount = 0
     private(set) var lastRebuild = Date.distantPast
 
-    private(set) var windows: [String: NSWindow] = [:]
+    private(set) var windows: [String: ShadeWindow] = [:]
     private var observers: [NSObjectProtocol] = []
     private var timer: Timer?
 
@@ -82,11 +67,18 @@ final class Shade: ObservableObject {
         s.enabled = defaults.bool(forKey: "scheduleOn")
         s.start = Self.minute(defaults.object(forKey: "scheduleStart"), else: s.start)
         s.end = Self.minute(defaults.object(forKey: "scheduleEnd"), else: s.end)
+        s.lateOn = defaults.bool(forKey: "scheduleLateOn")
+        s.late = Self.minute(defaults.object(forKey: "scheduleLate"), else: s.late)
         schedule = s
+        quietApps = defaults.dictionary(forKey: "quietApps") as? [String: String] ?? ["com.apple.AppStore": "App Store"]
+        followFront(NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
         rebuild()
         observe(NotificationCenter.default, NSApplication.didChangeScreenParametersNotification) { $0.rebuild() }
         // The windows already join every Space, so a Space change only puts them back in front; nothing is taken down.
         observe(NSWorkspace.shared.notificationCenter, NSWorkspace.activeSpaceDidChangeNotification) { $0.bringForward() }
+        observe(NSWorkspace.shared.notificationCenter, NSWorkspace.didActivateApplicationNotification) {
+            $0.followFront(NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
+        }
         observe(NSWorkspace.shared.notificationCenter, NSWorkspace.didWakeNotification) { $0.followSchedule() }
         observe(NotificationCenter.default, .NSSystemClockDidChange) { $0.followSchedule() }
         observe(NotificationCenter.default, .NSSystemTimeZoneDidChange) { $0.followSchedule() }
@@ -123,21 +115,23 @@ final class Shade: ObservableObject {
         if !isOn { isOn = true }
     }
 
-    /// The panel's colour buttons. Like the sliders, picking Warm or Amber shows at once: it switches the shade on,
-    /// and takes displays that are all at 0 % to the usual level. Picking Neutral never switches anything on.
+    /// The panel's colour buttons. Like the sliders, picking a colour shows at once: it switches the shade on.
+    /// Picking Neutral never switches anything on.
     func pick(_ t: Tint) {
         tint = t
-        guard t != .neutral else { return }
-        if displays.allSatisfy({ level(for: $0.id) == 0 }) { displays.forEach { setLevel(Self.defaultLevel, for: $0.id) } }
-        if !isOn { isOn = true }
+        if t != .neutral, !isOn { isOn = true }
     }
 
     /// Shortcuts act on every display.
     func dimmer() { displays.forEach { setLevel(level(for: $0.id) + Self.step, for: $0.id) }; if !isOn { isOn = true } }
     func brighter() { displays.forEach { setLevel(level(for: $0.id) - Self.step, for: $0.id) } }
     func toggle() { isOn.toggle() }
-    /// The way out of a screen that is too dark: no fade.
-    func panic() { displays.forEach { setLevel(0, for: $0.id) } }
+    /// The way out of a screen that is too dark or too red: no fade, and nothing left over the screen.
+    func panic() {
+        pace = 0; defer { pace = nil }
+        isOn = false
+        displays.forEach { setLevel(0, for: $0.id) }
+    }
 
     /// Snap to 5 % steps within 0...90 %.
     nonisolated static func clamp(_ v: Double) -> Double {
@@ -148,12 +142,36 @@ final class Shade: ObservableObject {
 
     /// Applies a switch that is due and not yet applied. A change made by hand stays until the next switch.
     func followSchedule(now: Date = Date()) {
-        if let last = schedule.boundary(.backward, of: now),
-           last.date.timeIntervalSinceReferenceDate > defaults.double(forKey: "scheduleHandled") {
+        let done = defaults.double(forKey: "scheduleHandled")
+        if let last = schedule.boundary(.backward, of: now), last.date.timeIntervalSinceReferenceDate > done {
+            // Slow only when the switch is due now. After a wake the screen should be right at once.
+            pace = now.timeIntervalSince(last.date) < 60 ? Self.slowFade : Self.fadeTime
+            defer { pace = nil }
             handled(last)
-            if isOn != last.turnsOn { isOn = last.turnsOn }
+            switch last.to {
+            case .on: leaveRed(); if !isOn { isOn = true }
+            case .off: if isOn { isOn = false }; leaveRed()
+            case .red:
+                turnRed()
+                // Switched off by hand this evening stays off. If the Mac slept through the start, switch on now.
+                let start = schedule.boundary(.backward, of: now, only: .on)?.date.timeIntervalSinceReferenceDate ?? 0
+                if start > done, !isOn { isOn = true }
+            }
         }
         startTimer()
+    }
+
+    /// The clock turns the shade Red and keeps the evening's colour for the next day.
+    private func turnRed() {
+        guard tint != .red else { return }
+        defaults.set(tint.rawValue, forKey: "eveningTint")
+        tint = .red
+    }
+
+    private func leaveRed() {
+        guard let evening = Tint(rawValue: defaults.string(forKey: "eveningTint") ?? "") else { return }
+        defaults.removeObject(forKey: "eveningTint")
+        if tint != evening { tint = evening }
     }
 
     private func handled(_ b: Schedule.Boundary?) {
@@ -173,21 +191,33 @@ final class Shade: ObservableObject {
 
     /// One line for the panel, such as "On until 07:00".
     var status: String {
-        if isOn, !displays.isEmpty, displays.allSatisfy({ level(for: $0.id) == 0 }) { return "On at 0 %, so nothing shows" }
+        if isOn, let pausedFor { return "Paused while \(pausedFor) is in front" }
+        if isOn, tint == .neutral, !displays.isEmpty, displays.allSatisfy({ level(for: $0.id) == 0 }) { return "On at 0 %, so nothing shows" }
         let state = isOn ? "On" : "Off"
         guard schedule.isUsable else { return state }
         return "\(state) until \(Schedule.text(isOn ? schedule.end : schedule.start))"
+    }
+
+    // MARK: Quiet apps
+
+    /// Called with the bundle id of the app in front. Lampdown's own windows never pause the shade.
+    func followFront(_ id: String?) {
+        front = id
+        let name = id.flatMap { quietApps[$0] }
+        guard name != pausedFor else { return }
+        pausedFor = name
+        apply(over: Self.fadeTime)
     }
 
     // MARK: Windows
 
     /// Matches the windows to the connected displays. Windows of displays that stay are kept, so they never blink.
     func rebuild() {
-        var kept: [String: NSWindow] = [:]
+        var kept: [String: ShadeWindow] = [:]
         displays = NSScreen.screens.map { screen in
             let id = Self.uuid(of: screen)
-            let w = windows[id] ?? makeWindow(for: screen)
-            if w.frame != screen.frame { w.setFrame(screen.frame, display: true) }
+            let w = windows[id] ?? ShadeWindow(screen: screen)
+            w.fit(to: screen.frame)
             kept[id] = w
             return Display(id: id, name: screen.localizedName)
         }
@@ -199,7 +229,7 @@ final class Shade: ObservableObject {
         apply()
     }
 
-    private func bringForward() { windows.values.forEach { $0.orderFrontRegardless() } }
+    private func bringForward() { windows.values.filter(\.isVisible).forEach { $0.orderFrontRegardless() } }
 
     nonisolated static func uuid(of screen: NSScreen) -> String {
         let num = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value ?? 0
@@ -207,35 +237,9 @@ final class Shade: ObservableObject {
         return CFUUIDCreateString(nil, u) as String
     }
 
-    private func makeWindow(for screen: NSScreen) -> NSWindow {
-        // A non-activating panel: an ordinary window of an app with a Dock icon stays out of other apps' full-screen Spaces.
-        let w = NSPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        w.hidesOnDeactivate = false
-        w.isOpaque = false
-        w.backgroundColor = .black
-        w.alphaValue = 0
-        w.ignoresMouseEvents = true
-        w.hasShadow = false
-        w.isReleasedWhenClosed = false
-        w.collectionBehavior = Self.everywhere.union([.stationary, .ignoresCycle])
-        w.level = .screenSaver
-        w.sharingType = .none
-        w.setFrame(screen.frame, display: false)
-        return w
-    }
-
-    /// Sets every window's opacity. Fades only when switching on or off, and never when Reduce Motion is on.
-    private func apply(fade: Bool = false) {
-        let time = fade && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? Self.fadeTime : 0
-        for (id, w) in windows {
-            // Windows stay ordered in at alpha 0 when off: re-ordering them in took up to 105 ms.
-            if !w.isVisible { w.orderFrontRegardless() }
-            let cover = tint.cover(at: level(for: id))
-            w.backgroundColor = cover.color
-            let alpha = isOn ? cover.opacity : 0
-            // Through the animator even without a fade: a zero-length animation replaces one still running.
-            NSAnimationContext.runAnimationGroup { c in c.duration = time; w.animator().alphaValue = alpha }
-            if time == 0 { w.alphaValue = alpha }
-        }
+    /// Brings every window to its level and colour. No fade when Reduce Motion is on.
+    private func apply(over time: Double = 0) {
+        let time = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : time
+        for (id, w) in windows { w.show(isOn && pausedFor == nil, tint: tint, level: level(for: id), over: time) }
     }
 }

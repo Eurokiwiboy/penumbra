@@ -72,42 +72,50 @@ final class ShadeTests: XCTestCase {
         XCTAssertEqual(s.displays.count, NSScreen.screens.count)
     }
 
-    /// What the eye gets: white and black content under the cover, 0 to 1 per channel.
-    private func seen(_ tint: Tint, _ level: Double, over content: Double) -> [Double] {
-        let c = tint.cover(at: level), rgb = [c.color.redComponent, c.color.greenComponent, c.color.blueComponent]
-        return rgb.map { content * (1 - c.opacity) + Double($0) * c.opacity }
+    /// The state a shade window has been told to reach.
+    private func look(_ w: ShadeWindow) -> String {
+        "\(w.isVisible ? "on" : "off") dark \(String(format: "%.2f", w.dark.opacity)) filter \(w.colour.isHidden ? "none" : "\(w.colour.backgroundColor!.components!.prefix(3).map { ($0 * 100).rounded() / 100 })")\(w.grey.opacity > 0 ? " grey" : "")"
     }
+    private func settle() { RunLoop.main.run(until: Date().addingTimeInterval(Shade.fadeTime + 0.3)) }
 
-    func testColoursTintWithoutChangingHowFarWhiteIsDimmed() {
-        for step in 1...18 {
-            let level = Double(step) * 0.05
-            let warm = seen(.warm, level, over: 1), amber = seen(.amber, level, over: 1)
-            XCTAssertEqual(Tint.neutral.cover(at: level).opacity, level, accuracy: 1e-9)
-            for (name, white) in [("warm", warm), ("amber", amber)] {
-                XCTAssertEqual(white[0], 1 - level, accuracy: 1e-6, "\(name) changes the dimming at \(level)")
-                XCTAssertTrue(white[0] > white[1] && white[1] > white[2], "\(name) is not warm at \(level)")
-            }
-            XCTAssertGreaterThan((warm[0] - warm[2]) / warm[0], 0.025, "warm looks neutral at \(level)")
-            XCTAssertGreaterThan(warm[2] - amber[2], 0.015, "amber looks like warm at \(level)")
-            // Dark areas glow a little; text must stay readable on them.
-            XCTAssertLessThan(seen(.amber, level, over: 0)[0], 0.2)
-            XCTAssertLessThan(Tint.amber.cover(at: level).opacity, 0.97, "the screen must never go fully dark")
+    func testEachColourStepTakesOutMoreGreenAndBlue() {
+        let steps = Tint.allCases.map(\.left)
+        for (a, b) in zip(steps, steps.dropFirst()) {
+            XCTAssertGreaterThan(a.green - b.green, 0.1); XCTAssertGreaterThan(a.blue - b.blue, 0.1)
         }
-        XCTAssertEqual(Tint.amber.cover(at: 0).opacity, 0, "0 % leaves the screen alone")
+        XCTAssertEqual(Tint.red.left.green + Tint.red.left.blue, 0)
     }
 
-    func testPickingAColourShowsAtOnce() throws {
+    func testPickingAColourShowsAtOnceAndTheWayOutClearsIt() throws {
         let s = Shade(defaults: freshDefaults())
         let id = try XCTUnwrap(s.displays.first).id, w = try XCTUnwrap(s.windows[id])
+        XCTAssertFalse(w.isVisible, "an unused shade has no window on the screen")
         s.pick(.neutral); XCTAssertFalse(s.isOn, "Neutral switches nothing on")
-        s.pick(.amber); XCTAssertTrue(s.isOn)
-        XCTAssertEqual(w.backgroundColor, Tint.amber.cover(at: 0.3).color)
-        s.pick(.warm); XCTAssertEqual(w.backgroundColor, Tint.warm.cover(at: 0.3).color)
-        s.setLevel(0.6, for: id); XCTAssertEqual(w.backgroundColor, Tint.warm.cover(at: 0.6).color, "the colour follows the slider")
-        s.panic(); XCTAssertEqual(w.alphaValue, 0, "the way out clears a tinted shade too")
-        XCTAssertEqual(s.status, "On at 0 %, so nothing shows")
-        s.pick(.amber); XCTAssertEqual(s.level(for: id), Shade.defaultLevel, "a colour picked at 0 % must be visible")
+        s.pick(.amber); settle(); XCTAssertEqual(look(w), "on dark 0.30 filter [1.0, 0.58, 0.22]")
+        s.pick(.red); XCTAssertEqual(look(w), "on dark 0.30 filter [1.0, 0.0, 0.0] grey")
+        s.setLevel(0, for: id); XCTAssertEqual(look(w), "on dark 0.00 filter [1.0, 0.0, 0.0] grey", "a colour shows at 0 % too")
         XCTAssertEqual(s.status, "On")
-        s.pick(.neutral); XCTAssertEqual(w.backgroundColor, .black); XCTAssertEqual(s.level(for: id), 0.3)
+        s.pick(.neutral); XCTAssertEqual(look(w), "on dark 0.00 filter none"); XCTAssertEqual(s.status, "On at 0 %, so nothing shows")
+        s.pick(.red); s.setLevel(0.9, for: id); s.panic()
+        XCTAssertEqual(look(w), "off dark 0.00 filter none", "the way out works at once, also from Red"); XCTAssertFalse(s.isOn)
+    }
+
+    func testSwitchingOffRemovesTheWindowAndAQuickSecondThoughtKeepsIt() throws {
+        let s = Shade(defaults: freshDefaults()), w = try XCTUnwrap(s.windows.values.first)
+        s.isOn = true; XCTAssertTrue(w.isVisible)
+        s.isOn = false; s.isOn = true; settle(); XCTAssertEqual(look(w), "on dark 0.30 filter none")
+        s.isOn = false; settle(); XCTAssertFalse(w.isVisible)
+        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+        settle(); XCTAssertFalse(w.isVisible, "a Space change must not bring it back")
+    }
+
+    func testTheShadeStepsAsideForQuietApps() throws {
+        let d = freshDefaults(), s = Shade(defaults: d), w = try XCTUnwrap(s.windows.values.first)
+        s.pick(.red); s.followFront("com.apple.AppStore"); settle()
+        XCTAssertFalse(w.isVisible); XCTAssertTrue(s.isOn); XCTAssertEqual(s.status, "Paused while App Store is in front")
+        s.followFront("com.apple.finder"); XCTAssertTrue(w.isVisible); XCTAssertEqual(s.status, "On")
+        s.quietApps["com.apple.finder"] = "Finder"; XCTAssertEqual(s.pausedFor, "Finder", "adding the app in front works at once")
+        s.quietApps = [:]; XCTAssertNil(s.pausedFor)
+        XCTAssertEqual(Shade(defaults: d).quietApps, [:], "an emptied list stays empty")
     }
 }
