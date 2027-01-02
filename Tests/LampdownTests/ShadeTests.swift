@@ -87,10 +87,10 @@ final class ShadeTests: XCTestCase {
                 XCTAssertEqual(white[0], 1 - level, accuracy: 1e-6, "\(name) changes the dimming at \(level)")
                 XCTAssertTrue(white[0] > white[1] && white[1] > white[2], "\(name) is not warm at \(level)")
             }
-            XCTAssertGreaterThan((warm[0] - warm[2]) / warm[0], 0.03, "warm looks neutral at \(level)")
+            XCTAssertGreaterThan((warm[0] - warm[2]) / warm[0], 0.025, "warm looks neutral at \(level)")
             XCTAssertGreaterThan(warm[2] - amber[2], 0.015, "amber looks like warm at \(level)")
             // Dark areas glow a little; text must stay readable on them.
-            XCTAssertLessThan(seen(.amber, level, over: 0)[0], 0.3)
+            XCTAssertLessThan(seen(.amber, level, over: 0)[0], 0.2)
             XCTAssertLessThan(Tint.amber.cover(at: level).opacity, 0.97, "the screen must never go fully dark")
         }
         XCTAssertEqual(Tint.amber.cover(at: 0).opacity, 0, "0 % leaves the screen alone")

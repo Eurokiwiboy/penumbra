@@ -10,8 +10,8 @@ enum Tint: String, CaseIterable, Identifiable {
     private var cut: (green: Double, blue: Double) {
         switch self {
         case .neutral: (0, 0)
-        case .warm: (0.07, 0.16)
-        case .amber: (0.16, 0.34)
+        case .warm: (0.055, 0.12)
+        case .amber: (0.11, 0.24)
         }
     }
 
