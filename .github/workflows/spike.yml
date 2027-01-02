@@ -2,9 +2,10 @@ name: Spike
 on: { push: { branches: [claude/spike-red] } }
 permissions: { contents: read }
 jobs:
-  pictures:
-    runs-on: xcode-27
-    timeout-minutes: 8
+  seq:
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - run: LAMPDOWN_SNAPSHOTS=/tmp/snap swift test --filter SnapshotTests 2>&1 | tail -5; for f in /tmp/snap/*dark.png; do echo "B64 $(basename $f) $(base64 -i $f | tr -d '\n' | fold -w 4000 | sed 's/^/B64LINE /' | tr '\n' '~')" | tr '~' '\n'; done
+      - run: swiftc -swift-version 5 -o /tmp/seq spike/seq.swift && /tmp/seq
