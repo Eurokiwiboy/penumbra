@@ -37,11 +37,11 @@ grep -q 'layer=1000' "$OUT/on.txt" || fail "no shade window"
 pkill -9 -x Lampdown; sleep 1; [ -z "$(windows)" ] || fail "overlay left behind"
 HD=$(mktemp -d); ditto -x -k "$HOOKS" "$HD"
 echo "Red in the real app, 30 % (the test switch lets screenshots see the shade):"
-defaults write com.ekblabs.lampdown tint red; defaults write com.ekblabs.lampdown level -float 0.3
+defaults write com.ekblabs.lampdown colour -int 60; defaults write com.ekblabs.lampdown level -float 0.3
 env LAMPDOWN_CAPTURE=1 "$HD/Lampdown.app/Contents/MacOS/Lampdown" >/dev/null 2>&1 & HP=$!
 sleep 6; screencapture -x "$OUT/red.png"; kill $HP; sleep 1
 swift "$(dirname "$0")/redcheck.swift" "$OUT/red.png" || fail "the screen is not red"
-defaults write com.ekblabs.lampdown tint neutral
+defaults write com.ekblabs.lampdown colour -int 0
 echo "Hang test:"
 env LAMPDOWN_TEST_HANG=1 "$HD/Lampdown.app/Contents/MacOS/Lampdown" >/dev/null 2>&1 & HP=$!
 sleep 14; if kill -0 $HP 2>/dev/null; then fail "hang not ended"; else echo "ended by itself"; fi

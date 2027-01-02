@@ -1,28 +1,52 @@
 import AppKit
 
-/// The colour of the shade. Warm, Amber and Red filter the screen: they take green and blue out of the picture itself,
-/// so black stays black. They are for comfort in a dark room; Lampdown makes no claim about sleep.
-enum Tint: String, CaseIterable, Identifiable {
-    case neutral, warm, amber, red
-    var id: String { rawValue }
-    var name: String { rawValue.capitalized }
+/// The colour of the shade, from Neutral to Red in 60 small steps. The colours filter the screen: they take green and blue
+/// out of the picture itself, so black stays black. They are for comfort in a dark room; Lampdown makes no claim about sleep.
+struct Tint: Hashable {
+    static let last = 60
+    static let neutral = Tint(step: 0), warm = Tint(step: 20), amber = Tint(step: 40), red = Tint(step: 60)
+    /// The named colours, and how much green and blue each leaves, as parts of 1. Red light is left alone.
+    static let stops: [(tint: Tint, name: String, green: Double, blue: Double)] =
+        [(neutral, "Neutral", 1, 1), (warm, "Warm", 0.84, 0.64), (amber, "Amber", 0.58, 0.22), (red, "Red", 0, 0)]
 
-    /// How much green and blue is left, as parts of 1. Red light is left alone.
-    var left: (green: Double, blue: Double) {
-        switch self {
-        case .neutral: (1, 1)
-        case .warm: (0.84, 0.64)
-        case .amber: (0.58, 0.22)
-        case .red: (0, 0)
-        }
+    let step: Int
+    init(step: Int) { self.step = min(max(step, 0), Self.last) }
+
+    /// From the slider, 0 to 1. Close to a named colour it lands on it, so true Red and the others are easy to hit.
+    init(slider v: Double) {
+        let t = Tint(step: v.isFinite ? Int((v * Double(Self.last)).rounded()) : 0)
+        self = Self.stops.first { abs($0.tint.step - t.step) <= 2 }?.tint ?? t
     }
+
+    /// What was saved: a step since 0.6, a name before that.
+    init?(saved: Any?) {
+        if let n = saved as? Int { self.init(step: n) }
+        else if let s = saved as? String, let stop = Self.stops.first(where: { $0.name.lowercased() == s }) { self = stop.tint }
+        else { return nil }
+    }
+
+    var slider: Double { Double(step) / Double(Self.last) }
+    private var place: (from: Int, part: Double) {
+        let i = min(step / 20, 2)
+        return (i, Double(step - i * 20) / 20)
+    }
+    var name: String {
+        let (i, part) = place
+        return part == 0 ? Self.stops[i].name : part == 1 ? Self.stops[i + 1].name : "\(Self.stops[i].name) to \(Self.stops[i + 1].name)"
+    }
+    var left: (green: Double, blue: Double) {
+        let (i, part) = place, a = Self.stops[i], b = Self.stops[i + 1]
+        return (a.green + (b.green - a.green) * part, a.blue + (b.blue - a.blue) * part)
+    }
+    /// How far colours are turned to shades of grey first, so green and blue text stays readable. Starts after Amber.
+    var grey: Double { max(0, Double(step - 40) / 20) }
 }
 
 /// The click-through window over one display. It dims with a black layer and colours with two filter layers.
 /// The filters use `compositingFilter`, which the window server also applies to what is behind the window. Apple does not
 /// document that, so Neutral keeps them hidden: plain dimming works even if a future macOS ignores them.
 final class ShadeWindow: NSPanel {
-    let grey = CALayer()    // Red only: turns colours into shades of grey first, so green and blue text stays readable
+    let grey = CALayer()    // from Amber to Red: turns colours into shades of grey first
     let colour = CALayer()  // multiplies the picture by the tint
     let dark = CALayer()    // the dimming
     private var change = 0
@@ -64,14 +88,14 @@ final class ShadeWindow: NSPanel {
     /// Goes to a level and colour over `time` seconds, or off. When off, the window leaves the screen: macOS hides the
     /// App Store's purchase button under any see-through window, even one that shows nothing.
     func show(_ on: Bool, tint: Tint, level: Double, over time: Double) {
-        let tint = on ? tint : .neutral, next = "\(on) \(tint) \(on ? level : 0)"
+        let tint = on ? tint : .neutral, next = "\(on) \(tint.step) \(on ? level : 0)"
         if time > 0, next == goal { return }  // on its way already: starting again would cut a slow change short
         goal = next
         change += 1
         let this = change
         if on, !isVisible { orderFrontRegardless() }
         if tint != .neutral, colour.isHidden { still { grey.isHidden = false; colour.isHidden = false }; keepDrawing(true) }
-        move(grey, "opacity", to: NSNumber(value: tint == .red ? Float(1) : 0), over: time)
+        move(grey, "opacity", to: NSNumber(value: Float(tint.grey)), over: time)
         move(colour, "backgroundColor", to: Self.cgColor(tint), over: time)
         move(dark, "opacity", to: NSNumber(value: Float(on ? level : 0)), over: time)
         let finish = { [weak self] in

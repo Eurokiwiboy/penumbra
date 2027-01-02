@@ -20,7 +20,7 @@ final class Shade: ObservableObject {
         didSet { defaults.set(isOn, forKey: "isOn"); if isOn { defaults.set(true, forKey: "firstRunDone") }; apply(over: pace ?? Self.fadeTime) }
     }
     @Published var tint: Tint {
-        didSet { defaults.set(tint.rawValue, forKey: "tint"); apply(over: pace ?? 0) }
+        didSet { defaults.set(tint.step, forKey: "colour"); apply(over: pace ?? 0) }
     }
     /// Apps that get a clear screen while they are in front: bundle id and name. The App Store is there from the start,
     /// because macOS hides its purchase button under a shade.
@@ -62,7 +62,7 @@ final class Shade: ObservableObject {
         levels = (defaults.dictionary(forKey: "levels") as? [String: Double]) ?? [:]
         isFirstRun = defaults.object(forKey: "firstRunDone") == nil && defaults.object(forKey: "isOn") == nil
         isOn = defaults.object(forKey: "isOn") as? Bool ?? false  // first run starts off until the user switches it on
-        tint = Tint(rawValue: defaults.string(forKey: "tint") ?? "") ?? .neutral
+        tint = Tint(saved: defaults.object(forKey: "colour")) ?? Tint(saved: defaults.object(forKey: "tint")) ?? .neutral  // "tint" up to 0.5
         var s = Schedule()
         s.enabled = defaults.bool(forKey: "scheduleOn")
         s.start = Self.minute(defaults.object(forKey: "scheduleStart"), else: s.start)
@@ -115,11 +115,10 @@ final class Shade: ObservableObject {
         if !isOn { isOn = true }
     }
 
-    /// The panel's colour buttons. Like the sliders, picking a colour shows at once: it switches the shade on.
-    /// Picking Neutral never switches anything on. A colour picked by hand in the Red hours is kept in the morning.
+    /// The panel's colour slider and its named stops. Like the dimming sliders, picking a colour shows at once: it
+    /// switches the shade on. Picking Neutral never switches anything on.
     func pick(_ t: Tint) {
-        if t != .red { defaults.removeObject(forKey: "eveningTint") }
-        tint = t
+        if t != tint { tint = t }
         if t != .neutral, !isOn { isOn = true }
     }
 
@@ -165,14 +164,15 @@ final class Shade: ObservableObject {
     /// The clock turns the shade Red and keeps the evening's colour for the next day.
     private func turnRed() {
         guard tint != .red else { return }
-        defaults.set(tint.rawValue, forKey: "eveningTint")
+        defaults.set(tint.step, forKey: "eveningTint")
         tint = .red
     }
 
+    /// A colour picked by hand in the Red hours is kept.
     private func leaveRed() {
-        guard let evening = Tint(rawValue: defaults.string(forKey: "eveningTint") ?? "") else { return }
+        guard let evening = Tint(saved: defaults.object(forKey: "eveningTint")) else { return }
         defaults.removeObject(forKey: "eveningTint")
-        if tint != evening { tint = evening }
+        if tint == .red { tint = evening }
     }
 
     private func handled(_ b: Schedule.Boundary?) {

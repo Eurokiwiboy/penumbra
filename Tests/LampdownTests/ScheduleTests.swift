@@ -107,6 +107,19 @@ final class ShadeScheduleTests: XCTestCase {
         s.followSchedule(now: day(2, 8)); XCTAssertFalse(s.isOn); XCTAssertEqual(s.tint, .amber)
     }
 
+    func testPlayingWithTheSliderInTheRedHoursKeepsTheEveningColour() {
+        let s = Shade(defaults: redNight())
+        s.followSchedule(now: day(1, 23)); s.pick(Tint(step: 50)); s.pick(.red)
+        s.followSchedule(now: day(2, 8)); XCTAssertEqual(s.tint, .warm)
+    }
+
+    func testAnInBetweenColourComesBackInTheMorning() {
+        let d = redNight(); d.set(33, forKey: "colour")
+        Shade(defaults: d).followSchedule(now: day(1, 23))
+        let again = Shade(defaults: d); XCTAssertEqual(again.tint, .red)
+        again.followSchedule(now: day(2, 8)); XCTAssertEqual(again.tint.step, 33)
+    }
+
     func testTheMorningFadesOutSlowlyAlsoFromRed() throws {
         try XCTSkipIf(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         let s = Shade(defaults: redNight()), w = try XCTUnwrap(s.windows.values.first)

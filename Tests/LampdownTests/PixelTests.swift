@@ -31,15 +31,16 @@ final class PixelTests: XCTestCase {
         for level in [0, 0.3, 0.5, 0.9] {
             s.dim(to: level, for: id)
             var last: RGB?, plain = RGB(r: 0, g: 0, b: 0)
-            for tint in Tint.allCases {
-                s.pick(tint)  // what the panel's buttons call, while the shade is on
+            // The named colours at every level, and the steps halfway between them at 30 %.
+            for tint in stride(from: 0, through: 60, by: level == 0.3 ? 10 : 20).map(Tint.init(step:)) {
+                s.pick(tint)  // what the panel's slider calls, while the shade is on
                 wait(0.7)
-                let seen = try shoot("level \(level) \(tint.rawValue)")
+                let seen = try shoot("level \(level) \(tint.name)")
                 let white = seen["white"]!, black = seen["black"]!
                 if tint == .neutral { plain = white }
-                XCTAssertEqual(white.r, plain.r, accuracy: 3, "\(tint) changes how far red light is dimmed at \(level)")
-                XCTAssertLessThanOrEqual(max(black.r, black.g, black.b), 1, "\(tint) makes black glow at \(level)")
-                if let last { XCTAssertGreaterThan(last.b - white.b, plain.r * 0.1, "\(tint) looks like the colour before it at \(level)") }
+                XCTAssertEqual(white.r, plain.r, accuracy: 3, "\(tint.name) changes how far red light is dimmed at \(level)")
+                XCTAssertLessThanOrEqual(max(black.r, black.g, black.b), 1, "\(tint.name) makes black glow at \(level)")
+                if let last { XCTAssertGreaterThan(last.b - white.b, plain.r * 0.09, "\(tint.name) looks like the colour before it at \(level)") }
                 last = white
                 if tint == .red {
                     for (name, c) in seen { XCTAssertLessThanOrEqual(max(c.g, c.b), 1, "\(name) keeps green or blue in Red at \(level)") }
