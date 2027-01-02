@@ -173,6 +173,7 @@ final class Shade: ObservableObject {
 
     /// One line for the panel, such as "On until 07:00".
     var status: String {
+        if isOn, !displays.isEmpty, displays.allSatisfy({ level(for: $0.id) == 0 }) { return "On at 0 %, so nothing shows" }
         let state = isOn ? "On" : "Off"
         guard schedule.isUsable else { return state }
         return "\(state) until \(Schedule.text(isOn ? schedule.end : schedule.start))"

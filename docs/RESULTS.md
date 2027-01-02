@@ -299,3 +299,17 @@ Build cf6cfec. Clean GitHub Macs: 23 unit tests (the drawing test is skipped the
 | Main-thread freeze | 3 of 3 (ccf496d), 1 of 1 (cf6cfec) |
 | Network, idle CPU | No sockets, 0.01 s CPU in 30 s (ccf496d) |
 | Look and colours by eye, flash on Space change, macOS 14, M5 | Not tested |
+
+## 0.4.1, shade colours (2 Jan 2027)
+
+Elliott reported that Neutral, Warm and Amber looked the same. Two causes: the old tints were almost black, and the only connected screen was saved at 0 %, where no colour can show. The 0.4.0 test had checked the setting, not the screen.
+
+White and black areas measured from a real screenshot on a clean macOS 26 Mac, at 30 %:
+
+| Colour | Old, white | New, white | New, black |
+| --- | --- | --- | --- |
+| Neutral | 191, 191, 191 | 191, 191, 191 | 0, 0, 0 |
+| Warm | 198, 194, 191 | 192, 183, 173 | 28, 13, 0 |
+| Amber | 204, 197, 191 | 193, 174, 154 | 57, 30, 0 |
+
+Known limit: a window can cover the screen but not filter it, so Warm and Amber make black areas glow faintly.

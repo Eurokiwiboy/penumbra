@@ -105,7 +105,9 @@ final class ShadeTests: XCTestCase {
         s.pick(.warm); XCTAssertEqual(w.backgroundColor, Tint.warm.cover(at: 0.3).color)
         s.setLevel(0.6, for: id); XCTAssertEqual(w.backgroundColor, Tint.warm.cover(at: 0.6).color, "the colour follows the slider")
         s.panic(); XCTAssertEqual(w.alphaValue, 0, "the way out clears a tinted shade too")
+        XCTAssertEqual(s.status, "On at 0 %, so nothing shows")
         s.pick(.amber); XCTAssertEqual(s.level(for: id), Shade.defaultLevel, "a colour picked at 0 % must be visible")
+        XCTAssertEqual(s.status, "On")
         s.pick(.neutral); XCTAssertEqual(w.backgroundColor, .black); XCTAssertEqual(s.level(for: id), 0.3)
     }
 }
